@@ -1,0 +1,160 @@
+#ifndef MX_LIST_H
+#define MX_LIST_H
+
+#include <tools/macros.h>
+
+#define LIST_INIT(li)                    \
+	{                                \
+		.prev = &li, .next = &li \
+	}
+#define list_foreach(pos, head, type, member)                  \
+	for ((pos) = container_of((head)->next, type, member); \
+	     &(pos)->member != (head);                         \
+	     (pos) = container_of((pos)->member.next, type, member))
+
+#define list_foreach_safe(pos, n, head, type, member)         \
+	for (pos = container_of((head)->next, type, member),  \
+	    n = container_of(pos->member.next, type, member); \
+	     &pos->member != (head);                          \
+	     pos = n, n = container_of(n->member.next, type, member))
+
+#ifndef assert
+#define assert(x)
+#endif
+
+typedef struct l__list {
+	struct l__list *prev;
+	struct l__list *next;
+} list_t;
+
+typedef void *slist_t;
+
+static inline void list_init(list_t *li)
+{
+	assert(li != 0);
+
+	li->prev = li;
+	li->next = li;
+}
+
+static inline void list_insert(list_t *front, list_t *node)
+{
+	assert(front != 0);
+	assert(node != 0);
+
+	node->next = front->next;
+	node->prev = front;
+	front->next = node;
+	node->next->prev = node;
+}
+
+static inline void list_append(list_t *head, list_t *node)
+{
+	assert(head != 0);
+	assert(node != 0);
+
+	list_insert(head->prev, node);
+}
+
+static inline void list_remove(list_t *node)
+{
+	assert(node != 0);
+
+	node->next->prev = node->prev;
+	node->prev->next = node->next;
+
+	list_init(node);
+}
+
+static inline _Bool list_is_empty(list_t *head)
+{
+	return head->next == head;
+}
+
+static inline int list_count(list_t *head)
+{
+	int count = 0;
+	list_t *p_head = head;
+
+	while (p_head->next != head) {
+		count++;
+		p_head = p_head->next;
+	}
+	return count;
+}
+
+static inline int list_tryremove(list_t *head, list_t *node)
+{
+	assert(node != head);
+	assert(head != 0);
+	assert(node != 0);
+
+	list_t *ctas = head->next;
+
+	while ((ctas != head) && (ctas != node)) {
+		ctas = ctas->next;
+	}
+	if (ctas == head)
+		return 0;
+
+	node->next->prev = node->prev;
+	node->prev->next = node->next;
+
+	list_init(node);
+	return 1;
+}
+
+#define slist_push(top, obj)       \
+	do {                       \
+		slist_t tmp = top; \
+		top = &(obj);      \
+		obj = tmp;         \
+	} while (0);
+
+#define slist_append(tail, obj)              \
+	do {                                 \
+		*(slist_t *)(tail) = &(obj); \
+		(tail) = &(obj);             \
+		(obj) = NULL;                \
+	} while (0);
+
+#define slist_foreach(pos, head, type, member)                      \
+	for (pos = container_of((head), type, member); pos && head; \
+	     pos = pos->member ? container_of(pos->member, type, member) : 0)
+
+static inline slist_t slist_pop(slist_t *top)
+{
+	slist_t rtn = (*top);
+	(*top) = *((slist_t *)(*top));
+	return rtn;
+}
+
+#define slist_remove(pos, head, type, member)                     \
+	do {                                                      \
+		type *atsp;                                       \
+		if (head == &pos->member)                         \
+			head = pos->member;                       \
+		else {                                            \
+			slist_foreach(atsp, (head), type,         \
+				      member) if (atsp->member == \
+						  &pos->member)   \
+			{                                         \
+				atsp->member = pos->member;       \
+				break;                            \
+			}                                         \
+		}                                                 \
+	} while (0)
+
+static inline int slist_count(slist_t *top)
+{
+	slist_t *p = top;
+	int rtn = 0;
+
+	while (*p != NULL) {
+		p = *p;
+		rtn++;
+	}
+	return rtn;
+}
+
+#endif

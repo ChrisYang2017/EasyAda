@@ -1,0 +1,24 @@
+#
+# Automatically generated file; DO NOT EDIT.
+# Main Menu
+#
+CONFIG_DEBUG_BUILD=y
+# CONFIG_ARCH_ARM is not set
+CONFIG_ARCH_ARM64=y
+# CONFIG_ARCH_FPU is not set
+# CONFIG_ARCH_ARMV7_A is not set
+CONFIG_ARMV8_A=y
+# CONFIG_ARCH_CORTEXA7 is not set
+# CONFIG_ARCH_CORTEXA9 is not set
+CONFIG_CPU_CORTEX_A55=y
+CONFIG_ARMV7A_TOOLCHAIN_GNU_EABIL=y
+# CONFIG_DEBUG_CUSTOMOPT is not set
+CONFIG_PLAT_G9X=y
+CONFIG_GNU_CC=y
+CONFIG_DRIVERS_GIC_V2=y
+# CONFIG_DRIVERS_GIC_V3 is not set
+CONFIG_FORWARD_SMC=y
+
+#
+# * * * * * * * up is pre configure.sh * * * * * * *
+#

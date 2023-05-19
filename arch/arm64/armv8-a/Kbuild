@@ -1,0 +1,8 @@
+obj-y += entry.o
+obj-y += exception.o
+obj-y += exception_fun.o
+obj-y += pagetable.o
+obj-y += tools.o
+obj-y += context.o
+obj-y += traps.o
+obj-y += scr.o

@@ -1,0 +1,10 @@
+obj-y += ${ARMV}/
+obj-$(CONFIG_CPU_CORTEX_A55) += cortex-a55/
+obj-y += cpsr.o
+obj-y += driver/
+obj-y += atomic.o
+obj-y += idle.o
+obj-y += halt.o
+obj-y += smc.o
+obj-y += ipi.o
+obj-y += exception_decode.o
