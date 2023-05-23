@@ -32,7 +32,7 @@ notification_t *irq_register(unsigned int irq)
 
 	return ntfn;
 }
-#if 1
+
 void irq_unregister(notification_t *ntfn)
 {
 	/* PRQA S 2668 1 */
@@ -48,7 +48,7 @@ void irq_unregister(notification_t *ntfn)
 		}
 	}
 }
-#endif
+
 void irq_prepare_wait(notification_t *ntfn)
 {
 	/* PRQA S 2668 1 */

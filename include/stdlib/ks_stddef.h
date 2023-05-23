@@ -42,15 +42,10 @@ typedef unsigned int size_t;
 #define DPRINTF_MUTE_THREAD (1)
 #define DPRINTF_MUTE_FAULT (1)
 
-#if (1)
 #define DEBUG_PRINT_MSG(msg) \
 	kprintf("[debug] " msg " at %s %d %s\n", __FILE__, __LINE__, __func__)
 #define DEBUG_PRINT_ARG(msg, ...)                                   \
 	kprintf("[debug] " #__VA_ARGS__ " = " msg " at %s %d %s\n", \
 		__VA_ARGS__, __FILE__, __LINE__, __func__)
-#else
-#define DEBUG_PRINT_MSG(msg)
-#define DEBUG_PRINT_ARG(msg)
-#endif
 
 #endif
