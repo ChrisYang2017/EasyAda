@@ -41,7 +41,7 @@ const unsigned int SHARED_RO capobj_size[] = {
 	[CAP_COUNT] = 0,
 };
 
-const cap_dispather_t capdispathers[] = {
+const cap_dispatcher_t capdispatchers[] = {
 	[CAP_CNODE] = cap_cnode_dispatcher,
 	[CAP_IRQ_CONTROL] = cap_irqc_dispatcher,
 	[CAP_IRQ_HANDLER] = cap_irqh_dispatcher,
@@ -105,10 +105,10 @@ void cap_dispatcher(unsigned long cptr, unsigned long tag, unsigned long m0,
 	}
 #endif
 
-	if (capdispathers[type] == NULL) {
+	if (capdispatchers[type] == NULL) {
 		task_set_retcode(current(), ERR_TO_RETCODE(-ENOCAP));
 	} else {
-		capdispathers[type](cap, tag, m0, m1, m2, m3, m4, m5);
+		capdispatchers[type](cap, tag, m0, m1, m2, m3, m4, m5);
 	}
 
 #ifdef ENABLE_PERFORMANT_TEST

@@ -65,10 +65,10 @@ void cap_dispatcher(unsigned long cptr, unsigned long tag, unsigned long m0,
 		    unsigned long m1, unsigned long m2, unsigned long m3,
 		    unsigned long m4, unsigned long m5);
 
-typedef void (*cap_dispather_t)(capability_t *, unsigned long, unsigned long,
+typedef void (*cap_dispatcher_t)(capability_t *, unsigned long, unsigned long,
 				unsigned long, unsigned long, unsigned long,
 				unsigned long, unsigned long);
-extern const cap_dispather_t cap_dispathers[];
+extern const cap_dispatcher_t cap_dispatchers[];
 extern const unsigned int SHARED_RO capobj_size[];
 
 capability_t *BOOTONLY initial_cspace_init(void *init, void *addrspace,
