@@ -3,14 +3,12 @@
 
 #include "../include/generated/autoconf.h"
 
-#ifndef __cplusplus
 typedef char bool;
 typedef unsigned int size_t;
+
 #ifndef bool
 #define true (1)
 #define false (0)
-#endif
-
 #endif
 
 #ifndef NULL

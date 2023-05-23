@@ -1,9 +1,5 @@
 #include <tools/rbtree.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 enum rb_node_color { COLOR_RED, COLOR_BLACK };
 
 enum rb_node_insert_position { INSERT_LEFT, INSERT_RIGHT };
@@ -499,9 +495,5 @@ int tree_check(rbnode_t *tree, int *depth, int *nodes)
 	}
 
 	return is_valid_tree(tree, tree->parent, depth, nodes);
-}
-#endif
-
-#ifdef __cplusplus
 }
 #endif

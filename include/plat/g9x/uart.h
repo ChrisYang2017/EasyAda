@@ -4,12 +4,7 @@
 #include "device.h"
 #include "stdlib/stdint.h"
 
-#ifdef __cplusplus
-#define __I volatile
-#else
-#define __I \
-	volatile const
-#endif
+#define __I volatile const
 #define __O volatile
 #define __IO volatile
 

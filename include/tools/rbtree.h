@@ -3,10 +3,6 @@
 
 #include <stdlib/limits.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct rbnode {
 	struct rbnode *parent;
 	struct rbnode *lchild, *rchild;
@@ -31,10 +27,6 @@ void rbtree_head_init(rbnode_t *head);
 #ifdef RBTREE_TEST_TOOL
 
 int tree_check(rbnode_t *tree, int *depth, int *nodes);
-#endif
-
-#ifdef __cplusplus
-}
 #endif
 
 #endif
