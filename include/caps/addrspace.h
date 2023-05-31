@@ -1,7 +1,7 @@
 #ifndef CAPS_ADDRSPACE_H
 #define CAPS_ADDRSPACE_H
 
-#include <addrspace.h>
+#include <core/addrspace.h>
 #include <caps/capability.h>
 
 static inline addrspace_t *cap_addrspace_get_obj(capability_t *cap)

@@ -1,6 +1,8 @@
+#include <core/notification.h>
+#include <core/schedule.h>
+
 #include <caps/notification.h>
-#include <notification.h>
-#include <schedule.h>
+
 #include <uapi/errors.h>
 #include <uapi/ipcops.h>
 

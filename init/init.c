@@ -1,23 +1,26 @@
-#include "addrspace.h"
-#include "allocate.h"
-#include "caps/capability.h"
-#include "caps/cnode.h"
 #include "config.h"
-#include "cpsr.h"
-#include "cpu.h"
-#include "dprintf.h"
+
+#include <core/addrspace.h>
+#include <core/allocate.h>
+#include <core/dprintf.h>
+#include <core/interrupt.h>
+#include <core/schedule.h>
+#include <core/task.h>
+#include <caps/capability.h>
+#include <caps/cnode.h>
+
+#include <stdlib/string.h>
+#include <tools/macros.h>
+#include <uapi/bootinfo.h>
+#include <uapi/ipcbuffer.h>
+
 #include "gic_v2.h"
 #include "idle.h"
-#include "interrupt.h"
 #include "pagetable.h"
-#include "schedule.h"
 #include "scr.h"
-#include "stdlib/string.h"
-#include "task.h"
 #include "timers.h"
-#include "tools/macros.h"
-#include "uapi/bootinfo.h"
-#include "uapi/ipcbuffer.h"
+#include "cpsr.h"
+#include "cpu.h"
 #include "uart.h"
 
 cptr_t BOOTONLY init_cptr_make(unsigned long guard, unsigned int guard_len,

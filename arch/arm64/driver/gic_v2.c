@@ -1,8 +1,10 @@
+#include <core/dprintf.h>
+
+#include <stdlib/assert.h>
+
 #include "gic_v2.h"
 #include "device.h"
-#include <dprintf.h>
-#include <irqn.h>
-#include <stdlib/assert.h>
+#include "irqn.h"
 
 #define DEVICE_SIZE_GIC (64 * 1024)
 #define DEVICE_SIZE_RES (4 * 1024)

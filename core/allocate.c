@@ -1,16 +1,20 @@
-#include "pbuddy.h"
-#include <addrspace.h>
-#include <allocate.h>
+#include "config.h"
+
+#include <core/pbuddy.h>
+#include <core/addrspace.h>
+#include <core/allocate.h>
+#include <core/dprintf.h>
+#include <core/object.h>
+
 #include <caps/ram.h>
-#include <config.h>
-#include <dprintf.h>
-#include <object.h>
+
 #include <stdlib/assert.h>
 #include <stdlib/stdint.h>
 #include <tools/macros.h>
 #include <tools/rbtree.h>
+
 #include <uapi/bootinfo.h>
-#include <utils.h>
+#include "utils.h"
 
 extern const region_t ksram[];
 extern const region_t paksram[];

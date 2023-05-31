@@ -1,17 +1,20 @@
-#include "caps/mutex.h"
-#include <addrspace.h>
-#include <allocate.h>
+#include <core/addrspace.h>
+#include <core/allocate.h>
+#include <core/schedule.h>
+#include <core/task.h>
+
+#include <caps/mutex.h>
 #include <caps/addrspace.h>
 #include <caps/cnode.h>
 #include <caps/endpoint.h>
 #include <caps/notification.h>
 #include <caps/ram.h>
 #include <caps/task.h>
-#include <schedule.h>
+
 #include <stdlib/assert.h>
 #include <stdlib/stdint.h>
-#include <task.h>
 #include <tools/macros.h>
+
 #include <uapi/caps/ram.h>
 #include <uapi/errors.h>
 #include <uapi/ipcbuffer.h>

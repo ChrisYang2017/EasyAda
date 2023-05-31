@@ -1,7 +1,9 @@
+#include <core/dprintf.h>
+
 #include "cpu.h"
-#include "dprintf.h"
 #include "gic_v2.h"
 #include "scr.h"
+
 void set_vectors()
 {
 	extern uint64_t vectors_entry;

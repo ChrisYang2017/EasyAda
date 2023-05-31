@@ -1,13 +1,13 @@
 #include "config.h"
 #include "cpsr.h"
-#include "dprintf.h"
+#include <core/dprintf.h>
 #include "esr.h"
 #include "exception_decode.h"
 #include "regs.h"
-#include "schedule.h"
+#include <core/schedule.h>
 #include "scr.h"
-#include "stdlib/stdint.h"
-#include "tools/macros.h"
+#include <stdlib/stdint.h>
+#include <tools/macros.h>
 typedef struct pt_regs {
 	unsigned long ttbr0;
 	unsigned long hcr;

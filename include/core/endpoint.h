@@ -5,7 +5,7 @@
 
 #include <tools/list.h>
 
-#include <object.h>
+#include <core/object.h>
 
 typedef struct endpoint {
 	object_t obj;

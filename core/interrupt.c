@@ -1,12 +1,15 @@
-#include "interrupt.h"
 #include "config.h"
-#include "exception.h"
-#include "notification.h"
-#include "schedule.h"
-#include <dprintf.h>
+
+#include <core/interrupt.h>
+#include <core/notification.h>
+#include <core/schedule.h>
+#include <core/dprintf.h>
+#include <core/task.h>
+
 #include <stdlib/assert.h>
-#include <task.h>
 #include <tools/macros.h>
+
+#include "exception.h"
 
 static notification_t irqtable[CONFIG_IRQ_COUNT];
 

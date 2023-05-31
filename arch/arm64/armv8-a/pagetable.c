@@ -1,18 +1,21 @@
-#include "allocate.h"
-#include "cpu.h"
-#include "mm.h"
-#include "scr.h"
-#include "stdlib/assert.h"
-#include "stdlib/string.h"
-#include "tools/macros.h"
-#include "uapi/addrspace.h"
-#include "uapi/errors.h"
-#include "utils.h"
-#include <addrspace.h>
-#include <allocate.h>
-#include <dprintf.h>
-#include <pagetable.h>
+#include <core/allocate.h>
+#include <core/addrspace.h>
+#include <core/allocate.h>
+#include <core/dprintf.h>
+#include <core/mm.h>
+
+#include <stdlib/assert.h>
+#include <stdlib/string.h>
 #include <tools/macros.h>
+#include <tools/macros.h>
+
+#include <uapi/addrspace.h>
+#include <uapi/errors.h>
+
+#include "scr.h"
+#include "cpu.h"
+#include "utils.h"
+#include "pagetable.h"
 
 #define GET_PADDR_IN_PTE(entry) \
 	(((uint64_t)entry->table.next_table_addr) << PAGE_SHIFT)

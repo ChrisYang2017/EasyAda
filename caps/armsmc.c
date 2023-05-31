@@ -1,6 +1,8 @@
+#include <core/schedule.h>
+#include <core/task.h>
+
 #include <caps/capability.h>
-#include <schedule.h>
-#include <task.h>
+
 #include <uapi/errors.h>
 #include <uapi/ipcbuffer.h>
 

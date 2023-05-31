@@ -1,5 +1,5 @@
 
-self      	:= ${ROOT_DIR}/Makefile.build.mk
+self      	:= ${ROOT_DIR}/scripts/Makefile.build.mk
 
 -include ${ROOT_DIR}/.config
 

@@ -1,7 +1,9 @@
+#include <core/endpoint.h>
+#include <core/schedule.h>
+
 #include <caps/capability.h>
 #include <caps/endpoint.h>
-#include <endpoint.h>
-#include <schedule.h>
+
 #include <uapi/errors.h>
 #include <uapi/ipcbuffer.h>
 #include <uapi/ipcops.h>

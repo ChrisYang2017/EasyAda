@@ -1,11 +1,12 @@
 #ifndef __UAPI_CAPS_RAM_H__
 #define __UAPI_CAPS_RAM_H__
 
-#include "dprintf.h"
+//#include "dprintf.h" TODO remove
 #include <config.h>
 #include <tools/macros.h>
-#include <uapi/bootinfo.h>
-#include <uapi/caps/capability.h>
+#include "capability.h"
+
+#include <bootinfo.h>     //uapi
 
 enum cap_ram_type { CAP_RAM_KERNEL, CAP_RAM_NORMAL, CAP_RAM_DEVICE };
 

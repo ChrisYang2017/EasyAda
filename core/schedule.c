@@ -1,10 +1,13 @@
-#include "schedule.h"
-#include "domain.h"
-#include "spinlock.h"
-#include "stdlib/string.h"
-#include "timer.h"
-#include "tools/list.h"
+#include <core/schedule.h>
+#include <core/domain.h>
+#include <core/spinlock.h>
+#include <core/timer.h>
+
+#include <stdlib/string.h>
+#include <tools/list.h>
+
 #include "utils.h"
+
 schedule_data_t sd[CONFIG_SMP_CORES];
 static unsigned int get_readyqueue_index(tcb_t *tcb)
 {

@@ -1,8 +1,8 @@
 #ifndef CAPS_TASK_H
 #define CAPS_TASK_H
 
+#include <core/task.h>
 #include <caps/capability.h>
-#include <task.h>
 
 static tcb_t *cap_task_get_obj(capability_t *cap)
 {

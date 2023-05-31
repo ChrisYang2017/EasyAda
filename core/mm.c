@@ -1,7 +1,8 @@
-#include "mm.h"
-#include "schedule.h"
-#include "task.h"
-#include "uapi/errors.h"
+#include <core/mm.h>
+#include <core/schedule.h>
+#include <core/task.h>
+
+#include <uapi/errors.h>
 
 static inline unsigned long round_hint_to_min(unsigned long hint)
 {

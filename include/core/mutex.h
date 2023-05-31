@@ -1,13 +1,12 @@
 #ifndef MUTEX_H
 #define MUTEX_H
 
-#include <stdlib/stdint.h>
+#include <core/object.h>
+#include <core/task.h>
 
+#include <stdlib/stdint.h>
 #include <tools/list.h>
 
-#include <object.h>
-
-#include <task.h>
 
 typedef struct mutex {
 	atomic_t lock;

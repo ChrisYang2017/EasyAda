@@ -1,6 +1,6 @@
 
-#include "pbuddy.h"
-#include <dprintf.h>
+#include <core/pbuddy.h>
+#include <core/dprintf.h>
 #include <stdlib/string.h>
 #include <utils.h>
 

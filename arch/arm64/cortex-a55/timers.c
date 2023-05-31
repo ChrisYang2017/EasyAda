@@ -1,8 +1,9 @@
+#include <core/dprintf.h>
+#include <tools/macros.h>
+
 #include "timers.h"
-#include "dprintf.h"
 #include "gic_v2.h"
 #include "irqn.h"
-#include "tools/macros.h"
 
 #define FREQUENCY 3000000;
 uint32_t timer_frequency;

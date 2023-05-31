@@ -1,13 +1,17 @@
-#include "scr.h"
+#include <core/dprintf.h>
+#include <core/mm.h>
+#include <core/schedule.h>
+#include <core/task.h>
+
 #include <caps/capability.h>
 #include <caps/cnode.h>
 #include <caps/task.h>
-#include <dprintf.h>
-#include <mm.h>
-#include <schedule.h>
-#include <task.h>
+
 #include <uapi/errors.h>
 #include <uapi/ipcops.h>
+
+#include "scr.h"
+
 #define UID_TEST
 
 static void cap_task_set_obj(capability_t *cap, tcb_t *tcb)

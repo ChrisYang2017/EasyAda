@@ -1,8 +1,8 @@
 #ifndef __UAPI_IPC_BUFFER_H__
 #define __UAPI_IPC_BUFFER_H__
 
-#include <uapi/bootinfo.h>
-#include <uapi/fault.h>
+#include "bootinfo.h"
+#include "fault.h"
 
 #define IPC_MAX_MSGWORDS (256)
 

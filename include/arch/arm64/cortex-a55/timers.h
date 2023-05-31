@@ -4,7 +4,8 @@
 #include "utils.h"
 #include "device.h"
 #include "irqn.h"
-#include "handler.h"
+#include <core/handler.h>
+
 #define GPT1_BASE (DEVICE_VBASE_TIMER0)
 #define MRS_CNTP_CTL_EL0(value) \
 	asm volatile("mrs %0,cntp_ctl_el0\n\t" : "=r"(value))

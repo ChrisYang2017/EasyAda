@@ -1,17 +1,20 @@
 #ifndef TASK_H
 #define TASK_H
-#include "timer.h"
+
 #include "config.h"
-#include "domain.h"
+
+#include <core/timer.h>
+#include <core/domain.h>
 #include "context.h"
-#include "tools/list.h"
-#include "stdlib/string.h"
-#include "caps/capability.h"
-#include "addrspace.h"
-#include "endpoint.h"
-#include "uapi/ipcbuffer.h"
-#include "object.h"
-#include "tools/nolibc.h"
+#include <core/addrspace.h>
+#include <core/endpoint.h>
+#include <core/object.h>
+
+#include <tools/list.h>
+#include <stdlib/string.h>
+#include <caps/capability.h>
+#include <uapi/ipcbuffer.h>
+#include <tools/nolibc.h>
 
 #define IPI_TASK_EMPTY ((tcb_t *)0)
 

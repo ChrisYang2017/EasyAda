@@ -1,8 +1,8 @@
 #ifndef CAPS_NOTIFICATION_H
 #define CAPS_NOTIFICATION_H
 
+#include <core/notification.h>
 #include <caps/capability.h>
-#include <notification.h>
 
 static inline notification_t *cap_ntfn_get_obj(capability_t *cap)
 {

@@ -6,9 +6,9 @@
 #include <tools/list.h>
 #include <tools/macros.h>
 
-#include <object.h>
+#include <core/object.h>
 
-#include <task.h>
+#include <core/task.h>
 
 typedef struct notification {
 	object_t obj;

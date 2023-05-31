@@ -1,13 +1,15 @@
-#include "addrspace.h"
-#include "allocate.h"
+#include <core/addrspace.h>
+#include <core/allocate.h>
+#include <core/dprintf.h>
+#include <core/pbuddy.h>
+
+#include <stdlib/assert.h>
+#include <tools/macros.h>
+#include <uapi/errors.h>
+
 #include "device.h"
-#include "dprintf.h"
-#include "pbuddy.h"
 #include "scr.h"
-#include "stdlib/assert.h"
-#include "tools/macros.h"
-#include "uapi/errors.h"
-#include <utils.h>
+#include "utils.h""
 
 static addrspace_t kspace;
 static addrspace_t rsspace;

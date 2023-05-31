@@ -1,4 +1,4 @@
 ```
-make g9x
-make ukernel
+make g9x_config
+make kernel
 ```

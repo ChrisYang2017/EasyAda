@@ -1,4 +1,5 @@
-#include "domain.h"
+#include <core/domain.h>
+
 #if CONFIG_DOM_NUMBER > 1
 const dschedule_t domSchedule[CONFIG_DOM_NUMBER] = {
 	{ .domainId = 0, .timeLength = 20 * 1000000 },

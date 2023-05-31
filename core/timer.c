@@ -1,6 +1,7 @@
-#include "timer.h"
 #include "config.h"
-#include "schedule.h"
+
+#include <core/timer.h>
+#include <core/schedule.h>
 
 time_data_t time_datas[CONFIG_SMP_CORES];
 unsigned int cpu_usage = 0;

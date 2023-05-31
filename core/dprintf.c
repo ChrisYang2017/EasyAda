@@ -1,7 +1,9 @@
-#include "dprintf.h"
-#include "spinlock.h"
-#include "stdlib/assert.h"
+#include <core/dprintf.h>
+#include <core/spinlock.h>
+#include <stdlib/assert.h>
+
 #include "uart.h"
+
 static const char xdigitmap[] = "0123456789abcdef";
 static const char Xdigitmap[] = "0123456789ABCDEF";
 

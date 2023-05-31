@@ -1,8 +1,8 @@
 #ifndef CAPS_IRQ_H
 #define CAPS_IRQ_H
 
+#include <core/interrupt.h>
 #include <caps/capability.h>
-#include <interrupt.h>
 
 void cap_irqc_init(capability_t *cap);
 

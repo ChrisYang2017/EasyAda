@@ -1,9 +1,11 @@
-#include <endpoint.h>
-#include <fault.h>
-#include <schedule.h>
-#include <task.h>
+#include <core/endpoint.h>
+#include <core/fault.h>
+#include <core/schedule.h>
+#include <core/task.h>
+
 #include <tools/list.h>
 #include <tools/macros.h>
+
 #include <uapi/errors.h>
 #include <uapi/ipcbuffer.h>
 

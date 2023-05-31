@@ -1,4 +1,4 @@
-#include <dprintf.h>
+#include <core/dprintf.h>
 #include <stdlib/halt.h>
 
 void halt(void)

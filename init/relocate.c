@@ -1,7 +1,9 @@
-#include "addrspace.h"
+
 #include "config.h"
-#include "tools/macros.h"
-#include "uapi/bootinfo.h"
+
+#include <core/addrspace.h>
+#include <tools/macros.h>
+#include <uapi/bootinfo.h>
 
 extern unsigned long k_ro_start, k_ro_end;
 extern unsigned long boot_physic_start, boot_physic_end;

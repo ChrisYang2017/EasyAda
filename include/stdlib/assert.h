@@ -2,7 +2,7 @@
 #define STDLIB_ASSERT_H
 
 #include "config.h"
-#include "dprintf.h"
+#include <core/dprintf.h>
 
 #ifdef CONFIG_DEBUG
 

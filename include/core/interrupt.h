@@ -1,8 +1,9 @@
 #ifndef INTERRUPT_H
 #define INTERRUPT_H
 
-#include <notification.h>
-#include <handler.h>
+#include <core/notification.h>
+#include <core/handler.h>
+
 notification_t *irq_register(unsigned int irq);
 void irq_unregister(notification_t *ntfn);
 

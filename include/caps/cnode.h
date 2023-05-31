@@ -2,7 +2,7 @@
 #define CAPS_CNODE_H
 
 #include <caps/capability.h>
-#include <object.h>
+#include <core/object.h>
 
 #define GUARDBITS (24)
 #define GUARDLENBITS (5)

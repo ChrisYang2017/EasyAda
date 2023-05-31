@@ -1,8 +1,8 @@
 #ifndef CAP_MUTEX_H
 #define CAP_MUTEX_H
 
+#include <core/mutex.h>
 #include <caps/capability.h>
-#include <mutex.h>
 
 static inline mutex_t *cap_mutex_get_obj(capability_t *cap)
 {

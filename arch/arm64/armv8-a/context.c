@@ -1,9 +1,9 @@
 #include "context.h"
-#include "dprintf.h"
+#include <core/dprintf.h>
 #include "regs.h"
-#include "schedule.h"
-#include "stdlib/string.h"
-#include "task.h"
+#include <core/schedule.h>
+#include <stdlib/string.h>
+#include <core/task.h>
 void context_init(context_t *context, int type)
 {
 	memset(context, 0, sizeof(context_t));

@@ -2,7 +2,7 @@
 #define ARMV8_SCR_H
 
 #include "config.h"
-#include "dprintf.h"
+#include <core/dprintf.h>
 #include "stdlib/stdint.h"
 #include "utils.h"
 #include <tools/macros.h>

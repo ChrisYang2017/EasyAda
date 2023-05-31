@@ -1,9 +1,12 @@
 #ifndef SCHEDULE_H
 #define SCHEDULE_H
+
 #include "config.h"
+
 #include <stdlib/stdint.h>
-#include <task.h>
-#include <cpu.h>
+#include <core/task.h>
+
+#include "cpu.h"
 
 #define ULONG_BITS (sizeof(unsigned long) * 8)
 #define ULONG_LEFT_MOST_BIT (1UL << (ULONG_BITS - 1))

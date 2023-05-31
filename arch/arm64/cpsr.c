@@ -1,7 +1,9 @@
-#include "cpsr.h"
-#include "dprintf.h"
+#include <core/dprintf.h>
+
+#include <stdlib/stdint.h>
+
 #include "scr.h"
-#include "stdlib/stdint.h"
+#include "cpsr.h"
 
 void cpsr_dump_info()
 {

@@ -1,8 +1,8 @@
 #ifndef CAPS_ENDPOINT_H
 #define CAPS_ENDPOINT_H
 
+#include <core/endpoint.h>
 #include <caps/capability.h>
-#include <endpoint.h>
 
 #define CAP_EP_ATTR_BIT_C 0
 #define CAP_EP_ATTR_BIT_B 1

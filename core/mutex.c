@@ -1,10 +1,12 @@
-#include "atomic.h"
-#include <dprintf.h>
-#include <mutex.h>
-#include <schedule.h>
-#include <task.h>
+#include <core/atomic.h>
+#include <core/dprintf.h>
+#include <core/mutex.h>
+#include <core/schedule.h>
+#include <core/task.h>
+
 #include <tools/list.h>
 #include <tools/macros.h>
+
 #include <uapi/errors.h>
 #include <uapi/ipcbuffer.h>
 
