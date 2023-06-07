@@ -1,22 +1,19 @@
 #include <arch/utils.h>
-
+#include <arch/scr.h>
+#include <arch/cpu.h>
+#include <arch/pagetable.h>
+#include <stdlib/assert.h>
+#include <stdlib/string.h>
+#include <tools/macros.h>
+#include <tools/macros.h>
 #include <core/allocate.h>
 #include <core/addrspace.h>
 #include <core/allocate.h>
 #include <core/dprintf.h>
 #include <core/mm.h>
-
-#include <stdlib/assert.h>
-#include <stdlib/string.h>
-#include <tools/macros.h>
-#include <tools/macros.h>
-
 #include <uapi/addrspace.h>
 #include <uapi/errors.h>
 
-#include <arch/armv8-a/scr.h>
-#include <arch/cortex-a55/cpu.h>
-#include <arch/armv8-a/pagetable.h>
 
 #define GET_PADDR_IN_PTE(entry) \
 	(((uint64_t)entry->table.next_table_addr) << PAGE_SHIFT)

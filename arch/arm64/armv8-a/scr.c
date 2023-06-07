@@ -1,4 +1,4 @@
-#include <arch/armv8-a/scr.h>
+#include <arch/scr.h>
 #include <stdlib/stdint.h>
 #include <tools/macros.h>
 

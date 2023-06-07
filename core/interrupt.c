@@ -1,5 +1,5 @@
 #include <plat/config.h>
-#include <arch/cortex-a55/exception.h>
+#include <arch/exception.h>
 #include <stdlib/assert.h>
 #include <tools/macros.h>
 #include <core/interrupt.h>

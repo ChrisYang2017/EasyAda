@@ -2,7 +2,7 @@
 #include <core/dprintf.h>
 
 #include <arch/idle.h>
-#include <arch/cortex-a55/cpu.h>
+#include <arch/cpu.h>
 
 void __attribute__((section(".idle"))) idle(void)
 {

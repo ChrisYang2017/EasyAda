@@ -2,11 +2,10 @@
 #define SCHEDULE_H
 
 #include <plat/config.h>
-
+#include <arch/cpu.h>
 #include <stdlib/stdint.h>
 #include <core/task.h>
 
-#include <arch/cortex-a55/cpu.h>
 
 #define ULONG_BITS (sizeof(unsigned long) * 8)
 #define ULONG_LEFT_MOST_BIT (1UL << (ULONG_BITS - 1))

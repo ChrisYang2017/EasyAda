@@ -2,7 +2,7 @@
 #define TASK_H
 
 #include <plat/config.h>
-#include <arch/armv8-a/context.h>
+#include <arch/context.h>
 
 #include <core/timer.h>
 #include <core/domain.h>

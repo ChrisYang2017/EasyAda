@@ -1,4 +1,4 @@
-#include <arch/cortex-a55/exception.h>
+#include <arch/exception.h>
 #include <arch/exception_decode.h>
 #include <arch/esr.h>
 

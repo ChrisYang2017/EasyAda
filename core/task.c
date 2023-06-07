@@ -1,4 +1,4 @@
-#include <arch/armv8-a/pagetable.h>
+#include <arch/pagetable.h>
 #include <core/mm.h>
 #include <core/spinlock.h>
 #include <caps/task.h>

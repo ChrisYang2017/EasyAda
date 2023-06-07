@@ -1,7 +1,7 @@
 #ifndef ARMV8A_CONTEXT_H
 #define ARMV8A_CONTEXT_H
 
-#include <arch/armv8-a/regs.h>
+#include <arch/regs.h>
 #include <stdlib/stdint.h>
 
 

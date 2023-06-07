@@ -2,11 +2,11 @@
 #include <plat/uart.h>
 #include <arch/driver/gic_v2.h>
 #include <arch/idle.h>
-#include <arch/armv8-a/pagetable.h>
-#include <arch/armv8-a/scr.h>
-#include <arch/cortex-a55/timers.h>
+#include <arch/pagetable.h>
+#include <arch/scr.h>
+#include <arch/timers.h>
 #include <arch/cpsr.h>
-#include <arch/cortex-a55/cpu.h>
+#include <arch/cpu.h>
 #include <stdlib/string.h>
 #include <tools/macros.h>
 #include <core/addrspace.h>

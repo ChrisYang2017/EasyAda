@@ -2,8 +2,8 @@
 #include <arch/cpsr.h>
 #include <arch/esr.h>
 #include <arch/exception_decode.h>
-#include <arch/armv8-a/regs.h>
-#include <arch/armv8-a/scr.h>
+#include <arch/regs.h>
+#include <arch/scr.h>
 #include <stdlib/stdint.h>
 #include <tools/macros.h>
 #include <core/schedule.h>

@@ -1,5 +1,5 @@
-#include <arch/armv8-a/context.h>
-#include <arch/armv8-a/regs.h>
+#include <arch/context.h>
+#include <arch/regs.h>
 #include <stdlib/string.h>
 #include <core/dprintf.h>
 #include <core/schedule.h>

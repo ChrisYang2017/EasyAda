@@ -1,8 +1,8 @@
 #ifndef ADDRSPACE_H
 #define ADDRSPACE_H
 
-#include <arch/armv8-a/scr.h>
-#include <arch/armv8-a/pagetable.h>
+#include <arch/scr.h>
+#include <arch/pagetable.h>
 #include <core/object.h>
 #include <uapi/addrspace.h>
 #include <uapi/bootinfo.h>

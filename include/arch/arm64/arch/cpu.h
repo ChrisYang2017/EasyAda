@@ -1,6 +1,7 @@
 #ifndef CORTEX_A55_CPU_H
 #define CORTEX_A55_CPU_H
-#include <arch/armv8-a/scr.h>
+
+#include <arch/scr.h>
 
 static inline unsigned int current_cpu(void)
 {

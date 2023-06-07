@@ -1,10 +1,10 @@
 #ifndef TIMER_H
 #define TIMER_H
 
-#include <arch/cortex-a55/cpu.h>
 #include <plat/config.h>
-#include "stdlib/assert.h"
-#include <arch/cortex-a55/timers.h>
+#include <arch/cpu.h>
+#include <arch/timers.h>
+#include <stdlib/assert.h>
 
 typedef struct ti__time {
 	unsigned long time;

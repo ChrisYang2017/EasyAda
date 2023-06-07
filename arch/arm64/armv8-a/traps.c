@@ -1,6 +1,6 @@
 #include <plat/uart.h>
-#include <arch/cortex-a55/exception.h>
-#include <arch/armv8-a/regs.h>
+#include <arch/exception.h>
+#include <arch/regs.h>
 #include <core/dprintf.h>
 #include <core/interrupt.h>
 #include <core/schedule.h>

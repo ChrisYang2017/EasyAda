@@ -1,7 +1,7 @@
 
 #include <plat/device.h>
 #include <arch/utils.h>
-#include <arch/armv8-a/scr.h>
+#include <arch/scr.h>
 #include <stdlib/assert.h>
 #include <tools/macros.h>
 #include <core/addrspace.h>

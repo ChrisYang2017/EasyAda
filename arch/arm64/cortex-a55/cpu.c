@@ -1,7 +1,7 @@
 
-#include <arch/cortex-a55/cpu.h>
+#include <arch/cpu.h>
 #include <arch/driver/gic_v2.h>
-#include <arch/armv8-a/scr.h>
+#include <arch/scr.h>
 #include <core/dprintf.h>
 
 

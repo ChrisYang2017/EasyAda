@@ -1,5 +1,5 @@
-#include <arch/armv8-a/scr.h>
-#include <arch/cortex-a55/exception.h>
+#include <arch/scr.h>
+#include <arch/exception.h>
 #include <stdlib/ks_string.h>
 #include <tools/rbtree.h>
 #include <core/syscall.h>

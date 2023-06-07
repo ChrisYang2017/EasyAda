@@ -1,5 +1,5 @@
 
-#include <arch/armv8-a/scr.h>
+#include <arch/scr.h>
 #include <arch/cpsr.h>
 #include <stdlib/stdint.h>
 #include <core/dprintf.h>

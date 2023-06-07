@@ -1,5 +1,5 @@
 
-#include <arch/armv8-a/scr.h>
+#include <arch/scr.h>
 #include <core/dprintf.h>
 #include <core/mm.h>
 #include <core/schedule.h>
