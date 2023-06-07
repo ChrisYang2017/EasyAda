@@ -1,11 +1,10 @@
-#include <core/schedule.h>
 
+#include <core/schedule.h>
 #include <caps/addrspace.h>
 #include <caps/cnode.h>
 #include <caps/endpoint.h>
 #include <caps/notification.h>
 #include <caps/task.h>
-
 #include <uapi/errors.h>
 #include <uapi/ipcops.h>
 

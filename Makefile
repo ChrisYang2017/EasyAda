@@ -60,11 +60,8 @@ USER_INCLUDES := -I${ROOT_DIR}/include/uapi
 
 # header
 KERNEL_INCLUDES	:= \
+		-I${ROOT_DIR}/include/plat/${PLAT}  \
 		-I${ROOT_DIR}/include/arch/${ARCH}  \
-		-I${ROOT_DIR}/include/plat/${PLAT}/plat  \
-		-I${ROOT_DIR}/include/arch/${ARCH}/${CPU}  \
-		-I${ROOT_DIR}/include/arch/${ARCH}/${ARMV}  \
-		-I${ROOT_DIR}/include/arch/${ARCH}/driver  \
 		-I${ROOT_DIR}/include  \
 		$(USER_INCLUDES)
 

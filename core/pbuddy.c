@@ -1,8 +1,9 @@
 
+#include <arch/utils.h>
+#include <stdlib/string.h>
 #include <core/pbuddy.h>
 #include <core/dprintf.h>
-#include <stdlib/string.h>
-#include <utils.h>
+
 
 static void ppage_init(ppage_t *page, void *base, unsigned int size)
 {

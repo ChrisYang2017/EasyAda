@@ -1,9 +1,9 @@
-#include <caps/task.h>
-#include <caps/cnode.h>
+#include <arch/armv8-a/pagetable.h>
 #include <core/mm.h>
 #include <core/spinlock.h>
+#include <caps/task.h>
+#include <caps/cnode.h>
 
-#include "pagetable.h"
 
 void tcb_recycle(tcb_t *tcb)
 {

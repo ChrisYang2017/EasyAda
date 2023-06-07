@@ -1,9 +1,11 @@
 #ifndef OBJECT_H
 #define OBJECT_H
-#include "atomic.h"
-#include "spinlock.h"
-#include "dprintf.h"
-#include "allocate.h"
+#include <core/atomic.h>
+#include <core/spinlock.h>
+#include <core/dprintf.h>
+#include <core/allocate.h>
+
+
 typedef struct ob__object {
 	atomic_t refcount;
 	spinlock_t lock;

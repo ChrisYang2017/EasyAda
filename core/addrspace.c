@@ -1,15 +1,14 @@
+
+#include <plat/device.h>
+#include <arch/utils.h>
+#include <arch/armv8-a/scr.h>
+#include <stdlib/assert.h>
+#include <tools/macros.h>
 #include <core/addrspace.h>
 #include <core/allocate.h>
 #include <core/dprintf.h>
 #include <core/pbuddy.h>
-
-#include <stdlib/assert.h>
-#include <tools/macros.h>
 #include <uapi/errors.h>
-
-#include "device.h"
-#include "scr.h"
-#include "utils.h"
 
 static addrspace_t kspace;
 static addrspace_t rsspace;

@@ -1,10 +1,10 @@
 #ifndef DPRINTF_H
 #define DPRINTF_H
 
-#include "config.h"
-#include "stdlib/stdarg.h"
-#include "stdlib/stdint.h"
-#include "stdlib/stddef.h"
+#include <plat/config.h>
+#include <stdlib/stdarg.h>
+#include <stdlib/stdint.h>
+#include <stdlib/stddef.h>
 
 extern unsigned char dprintf_regs_index;
 

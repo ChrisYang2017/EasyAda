@@ -2,7 +2,7 @@
 #define MACROS_H
 
 #include <stdlib/stdint.h>
-#include "stdlib/assert.h"
+#include <stdlib/assert.h>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"

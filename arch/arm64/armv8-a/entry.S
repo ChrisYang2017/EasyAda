@@ -1,4 +1,4 @@
-#include "config.h"
+#include <plat/config.h>
 #include "tools/assembler.h"
 
 #define CONTROL_M         0

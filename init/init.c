@@ -1,5 +1,14 @@
-#include "config.h"
-
+#include <plat/config.h>
+#include <plat/uart.h>
+#include <arch/driver/gic_v2.h>
+#include <arch/idle.h>
+#include <arch/armv8-a/pagetable.h>
+#include <arch/armv8-a/scr.h>
+#include <arch/cortex-a55/timers.h>
+#include <arch/cpsr.h>
+#include <arch/cortex-a55/cpu.h>
+#include <stdlib/string.h>
+#include <tools/macros.h>
 #include <core/addrspace.h>
 #include <core/allocate.h>
 #include <core/dprintf.h>
@@ -8,20 +17,9 @@
 #include <core/task.h>
 #include <caps/capability.h>
 #include <caps/cnode.h>
-
-#include <stdlib/string.h>
-#include <tools/macros.h>
 #include <uapi/bootinfo.h>
 #include <uapi/ipcbuffer.h>
 
-#include "gic_v2.h"
-#include "idle.h"
-#include "pagetable.h"
-#include "scr.h"
-#include "timers.h"
-#include "cpsr.h"
-#include "cpu.h"
-#include "uart.h"
 
 cptr_t BOOTONLY init_cptr_make(unsigned long guard, unsigned int guard_len,
 			       unsigned int radix, unsigned int index)

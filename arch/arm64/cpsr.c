@@ -1,9 +1,9 @@
+
+#include <arch/armv8-a/scr.h>
+#include <arch/cpsr.h>
+#include <stdlib/stdint.h>
 #include <core/dprintf.h>
 
-#include <stdlib/stdint.h>
-
-#include "scr.h"
-#include "cpsr.h"
 
 void cpsr_dump_info()
 {

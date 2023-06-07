@@ -1,11 +1,11 @@
 #ifndef ARMV8_SCR_H
 #define ARMV8_SCR_H
 
-#include "config.h"
-#include <core/dprintf.h>
-#include "stdlib/stdint.h"
-#include "utils.h"
+#include <plat/config.h>
+#include <arch/utils.h>
 #include <tools/macros.h>
+#include <stdlib/stdint.h>
+#include <core/dprintf.h>
 
 #ifdef CONFIG_ARCH_AARCH64
 

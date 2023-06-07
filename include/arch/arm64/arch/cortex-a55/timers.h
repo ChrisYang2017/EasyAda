@@ -1,10 +1,12 @@
 #ifndef CORTEX_A55_TIMERS_H
 #define CORTEX_A55_TIMERS_H
-#include "stdlib/stdint.h"
-#include "utils.h"
-#include "device.h"
-#include "irqn.h"
+
+#include <plat/device.h>
+#include <plat/irqn.h>
+#include <arch/utils.h>
+#include <stdlib/stdint.h>
 #include <core/handler.h>
+
 
 #define GPT1_BASE (DEVICE_VBASE_TIMER0)
 #define MRS_CNTP_CTL_EL0(value) \

@@ -1,6 +1,6 @@
-#include "scr.h"
-#include "stdlib/stdint.h"
-#include "tools/macros.h"
+#include <arch/armv8-a/scr.h>
+#include <stdlib/stdint.h>
+#include <tools/macros.h>
 
 #define DCACHE_INVAL_RANGE 1
 #define DCACHE_CLEAN_INVAL_RANGE 2

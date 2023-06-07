@@ -1,7 +1,7 @@
 #ifndef LIMITS_H
 #define LIMITS_H
 
-#include <config.h>
+#include <plat/config.h>
 
 #ifdef CONFIG_ARCH_32
 

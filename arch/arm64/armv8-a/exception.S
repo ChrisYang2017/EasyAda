@@ -1,4 +1,5 @@
-#include "config.h"
+#include <plat/config.h>
+
 .macro  switch_el, xreg, el3_label, el2_label, el1_label
     mrs \xreg, CurrentEL
     cmp \xreg, 0xc

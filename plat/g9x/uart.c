@@ -1,4 +1,5 @@
-#include <uart.h>
+#include <plat/uart.h>
+
 static DW_APB_UART_uart_TypeDef *uart1 =
 	(DW_APB_UART_uart_TypeDef *)DEVICE_VBASE_UART;
 void uart_putchar(const char c)

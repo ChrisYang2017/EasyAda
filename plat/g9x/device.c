@@ -1,6 +1,6 @@
-#include "device.h"
-#include "tools/macros.h"
-#include "uapi/bootinfo.h"
+#include <plat/device.h>
+#include <tools/macros.h>
+#include <uapi/bootinfo.h>
 
 #define KB *(1024)
 #define MB *(1024 KB)

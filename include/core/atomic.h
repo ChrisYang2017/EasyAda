@@ -1,8 +1,8 @@
 #ifndef ATOMIC_H
 #define ATOMIC_H
 
-#include <config.h>
-#include "utils.h"
+#include <plat/config.h>
+#include <arch/utils.h>
 
 typedef struct atomic_t {
 	volatile long data;

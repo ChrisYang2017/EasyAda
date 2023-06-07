@@ -1,7 +1,10 @@
 #ifndef ARMV8A_CONTEXT_H
 #define ARMV8A_CONTEXT_H
-#include "regs.h"
-#include "stdlib/stdint.h"
+
+#include <arch/armv8-a/regs.h>
+#include <stdlib/stdint.h>
+
+
 typedef struct context {
 	uint64_t spsr;
 	uint64_t sp_el0;

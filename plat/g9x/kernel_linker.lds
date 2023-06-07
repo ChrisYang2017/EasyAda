@@ -1,4 +1,4 @@
-#include <config.h>
+#include <plat/config.h>
 ENTRY(_start);
 OUTPUT_ARCH(aarch64);
 OUTPUT_FORMAT("elf64-littleaarch64");

@@ -1,10 +1,8 @@
 #include <core/interrupt.h>
 #include <core/schedule.h>
-
 #include <caps/capability.h>
 #include <caps/cnode.h>
 #include <caps/irq.h>
-
 #include <uapi/errors.h>
 #include <uapi/ipcops.h>
 

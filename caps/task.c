@@ -1,16 +1,15 @@
+
+#include <arch/armv8-a/scr.h>
 #include <core/dprintf.h>
 #include <core/mm.h>
 #include <core/schedule.h>
 #include <core/task.h>
-
 #include <caps/capability.h>
 #include <caps/cnode.h>
 #include <caps/task.h>
-
 #include <uapi/errors.h>
 #include <uapi/ipcops.h>
 
-#include "scr.h"
 
 #define UID_TEST
 

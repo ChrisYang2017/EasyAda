@@ -1,7 +1,5 @@
 #include <core/schedule.h>
-
 #include <caps/mutex.h>
-
 #include <uapi/errors.h>
 #include <uapi/ipcops.h>
 

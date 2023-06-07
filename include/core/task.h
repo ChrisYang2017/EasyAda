@@ -1,11 +1,11 @@
 #ifndef TASK_H
 #define TASK_H
 
-#include "config.h"
+#include <plat/config.h>
+#include <arch/armv8-a/context.h>
 
 #include <core/timer.h>
 #include <core/domain.h>
-#include "context.h"
 #include <core/addrspace.h>
 #include <core/endpoint.h>
 #include <core/object.h>

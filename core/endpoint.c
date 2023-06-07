@@ -1,13 +1,13 @@
+
+#include <tools/list.h>
+#include <tools/macros.h>
 #include <core/endpoint.h>
 #include <core/fault.h>
 #include <core/schedule.h>
 #include <core/task.h>
-
-#include <tools/list.h>
-#include <tools/macros.h>
-
 #include <uapi/errors.h>
 #include <uapi/ipcbuffer.h>
+
 
 /* PRQA S 0570, 1881, 4423, 4424, 4521 ++ # enum */
 /* PRQA S 2890 ++ # negative convert, task_set_state */

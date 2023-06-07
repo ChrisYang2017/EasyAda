@@ -1,12 +1,10 @@
+#include <tools/list.h>
+#include <tools/macros.h>
 #include <core/atomic.h>
 #include <core/dprintf.h>
 #include <core/mutex.h>
 #include <core/schedule.h>
 #include <core/task.h>
-
-#include <tools/list.h>
-#include <tools/macros.h>
-
 #include <uapi/errors.h>
 #include <uapi/ipcbuffer.h>
 

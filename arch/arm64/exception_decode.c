@@ -1,6 +1,8 @@
-#include "exception_decode.h"
-#include "esr.h"
-#include "exception.h"
+#include <arch/cortex-a55/exception.h>
+#include <arch/exception_decode.h>
+#include <arch/esr.h>
+
+
 const char *esr_ec_decode_sts[] = {
 	[0] = "EC[31:26] == 000000, Exception with an unknown reason",
 	[1] = "EC[31:26] == 000001, Exception from a WFI or WFE instruction",

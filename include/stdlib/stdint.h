@@ -1,8 +1,9 @@
 #ifndef STDINT_H
 #define STDINT_H
 
-#include "config.h"
-#include "stddef.h"
+#include <plat/config.h>
+#include <stdlib/stddef.h>
+
 
 #ifdef __INT64_TYPE__
 #define __INT64 __INT64_TYPE__

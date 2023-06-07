@@ -1,7 +1,7 @@
 #pragma once
 
-#include "stdlib/stdint.h"
-#include "tools/macros.h"
+#include <stdlib/stdint.h>
+#include <tools/macros.h>
 
 #define EC_MASK (BIT(6) - 1)
 #define ESR_EL1_IL_SHIFT 26

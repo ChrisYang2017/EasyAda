@@ -1,5 +1,4 @@
-#include "config.h"
-
+#include <plat/config.h>
 #include <core/timer.h>
 #include <core/schedule.h>
 

@@ -1,9 +1,11 @@
-#include "context.h"
-#include <core/dprintf.h>
-#include "regs.h"
-#include <core/schedule.h>
+#include <arch/armv8-a/context.h>
+#include <arch/armv8-a/regs.h>
 #include <stdlib/string.h>
+#include <core/dprintf.h>
+#include <core/schedule.h>
 #include <core/task.h>
+
+
 void context_init(context_t *context, int type)
 {
 	memset(context, 0, sizeof(context_t));

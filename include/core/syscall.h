@@ -2,6 +2,6 @@
 #define SYSCALL_H
 
 #include <core/task.h>
-#include "context.h"
+#include <arch/armv8-a/context.h>
 void syscall_handler(context_t *context);
 #endif

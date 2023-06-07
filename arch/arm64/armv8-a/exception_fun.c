@@ -1,13 +1,15 @@
-#include "config.h"
-#include "cpsr.h"
-#include <core/dprintf.h>
-#include "esr.h"
-#include "exception_decode.h"
-#include "regs.h"
-#include <core/schedule.h>
-#include "scr.h"
+#include <plat/config.h>
+#include <arch/cpsr.h>
+#include <arch/esr.h>
+#include <arch/exception_decode.h>
+#include <arch/armv8-a/regs.h>
+#include <arch/armv8-a/scr.h>
 #include <stdlib/stdint.h>
 #include <tools/macros.h>
+#include <core/schedule.h>
+#include <core/dprintf.h>
+
+
 typedef struct pt_regs {
 	unsigned long ttbr0;
 	unsigned long hcr;

@@ -2,9 +2,9 @@
 #define __UAPI_CAPS_RAM_H__
 
 //#include "dprintf.h" TODO remove
-#include <config.h>
+#include <plat/config.h>
 #include <tools/macros.h>
-#include "capability.h"
+#include <uapi/caps/capability.h>
 
 #include <bootinfo.h>     //uapi
 

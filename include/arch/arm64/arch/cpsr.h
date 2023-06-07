@@ -1,7 +1,7 @@
 #ifndef ARM_CPSR_H
 #define ARM_CPSR_H
 
-#include "scr.h"
+#include <arch/armv8-a/scr.h>
 #include "stdlib/stdint.h"
 
 #define MODE_USER 0x0

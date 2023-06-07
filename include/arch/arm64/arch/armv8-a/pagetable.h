@@ -1,8 +1,9 @@
 #ifndef ARMV8_A_PAGETABLE_H
 #define ARMV8_A_PAGETABLE_H
-#include "stdlib/stdint.h"
-#include "stdlib/string.h"
-#include "tools/macros.h"
+
+#include <stdlib/stdint.h>
+#include <stdlib/string.h>
+#include <tools/macros.h>
 
 #define INNER_SHAREABLE (0x3)
 

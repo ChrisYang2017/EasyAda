@@ -1,9 +1,9 @@
 #ifndef MMAP_H_
 #define MMAP_H_
 
-#include "mman-common.h"
-#include "addrspace.h"
-#include "task.h"
+#include <arch/mman-common.h>
+#include <core/addrspace.h>
+#include <core/task.h>
 
 int do_map_region(addrspace_t *as, uint64_t des_va, uint64_t pa, uint64_t len,
 		  uint64_t prot, uint64_t flags);

@@ -1,16 +1,16 @@
 #ifdef CONFIG_ENABLE_SMP
-#include "config.h"
-#include "cpu.h"
-#include "gic_v2.h"
-#include "irqn.h"
-#include "schedule.h"
-#include "smp.h"
-#include <interrupt.h>
-#include <ipi.h>
-#include <schedule.h>
-#include <task.h>
-#include <timer.h>
-#include <utils.h>
+#include <plat/config.h>
+#include <plat/irqn.h>
+#include <arch/utils.h>
+#include <arch/cortex-a55/cpu.h>
+#include <arch/driver/gic_v2.h>
+#include <core/schedule.h>
+#include <core/smp.h>
+#include <core/interrupt.h>
+#include <arch/ipi.h>
+#include <core/schedule.h>
+#include <core/task.h>
+#include <core/timer.h>
 
 ipi_data_t ipi_datas[CONFIG_SMP_CORES];
 extern void ipi_send_target(uint32_t irq, word_t cpuTargetList);

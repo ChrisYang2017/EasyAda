@@ -1,4 +1,4 @@
-#include <addrspace.h>
+#include <core/addrspace.h>
 #include <caps/addrspace.h>
 #include <caps/capability.h>
 

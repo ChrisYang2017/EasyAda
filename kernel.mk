@@ -12,22 +12,16 @@ $(foreach var_name,$(var_list),$(eval $(call check_empty,$(var_name))))
 export PLAT
 export OFORMAT
 
+USER_INCLUDES := -I${ROOT_DIR}/include/uapi
+
 # header
-INCLUDES := -I${K_DIR}/include
+KERNEL_INCLUDES	:= \
+		-I${ROOT_DIR}/include/plat/${PLAT}  \
+		-I${ROOT_DIR}/include/arch/${ARCH}  \
+		-I${ROOT_DIR}/include  \
+		$(USER_INCLUDES)
 
-# <uapi/xxx.h>
-INCLUDES += -I${K_DIR}
-
-# include/arch/*
-INCLUDES += -I${K_DIR}/include/arch/${ARCH}
-
-# include/plat/***/
-INCLUDES +=  \
--I${K_DIR}/include/                                                          \
--I${K_DIR}/include/plat/${PLAT}                                              \
--I${K_DIR}/include/arch/${ARCH}/${CPU}                                       \
--I${K_DIR}/include/arch/${ARCH}/${ARMV}                                      \
--I${K_DIR}/include/arch/${ARCH}/driver                                       \
+INCLUDES := $(KERNEL_INCLUDES)
 
 export INCLUDES
 

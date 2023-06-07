@@ -1,10 +1,12 @@
 #ifndef __DEVICE_H__
 #define __DEVICE_H__
-#include "stdlib/stddef.h"
-#include "stdlib/stdint.h"
-#include "stdlib/string.h"
-#include "tools/list.h"
-#include <config.h>
+
+#include <plat/config.h>
+#include <stdlib/stddef.h>
+#include <stdlib/stdint.h>
+#include <stdlib/string.h>
+#include <tools/list.h>
+
 
 #define DEV_MAX_NAME 256
 #define device_name(dev) dev->name

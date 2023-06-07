@@ -1,7 +1,8 @@
 #ifndef ARM64_UTILS_H
 #define ARM64_UTILS_H
 
-#include <config.h>
+#include <plat/config.h>
+
 #include <stdlib/assert.h>
 #include <stdlib/stdint.h>
 #include <tools/macros.h>

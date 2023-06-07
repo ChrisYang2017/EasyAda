@@ -1,11 +1,12 @@
 #ifndef ADDRSPACE_H
 #define ADDRSPACE_H
 
-#include "uapi/bootinfo.h"
-#include "object.h"
-#include "armv8-a/pagetable.h"
-#include "uapi/addrspace.h"
-#include "scr.h"
+#include <arch/armv8-a/scr.h>
+#include <arch/armv8-a/pagetable.h>
+#include <core/object.h>
+#include <uapi/addrspace.h>
+#include <uapi/bootinfo.h>
+
 typedef struct image_info {
 	region_t code;
 	region_t rwdata;

@@ -1,7 +1,7 @@
 #ifndef SERVICE_BUDDY_H
 #define SERVICE_BUDDY_H
 
-#include <config.h>
+#include <plat/config.h>
 #include <tools/list.h>
 #include <stdlib/stdint.h>
 #include <tools/macros.h>

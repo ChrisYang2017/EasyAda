@@ -1,8 +1,8 @@
 #ifndef __UART_H__
 #define __UART_H__
 
-#include "device.h"
-#include "stdlib/stdint.h"
+#include <plat/device.h>
+#include <stdlib/stdint.h>
 
 #define __I volatile const
 #define __O volatile

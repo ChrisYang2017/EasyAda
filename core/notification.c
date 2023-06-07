@@ -1,9 +1,8 @@
-#include <core/notification.h>
-#include <core/schedule.h>
 
 #include <tools/list.h>
 #include <tools/macros.h>
-
+#include <core/notification.h>
+#include <core/schedule.h>
 #include <uapi/errors.h>
 
 /* PRQA S 0570, 4424 EOF # allow enum as unsigned char */

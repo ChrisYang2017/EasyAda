@@ -1,7 +1,7 @@
 #ifndef DOMAIN_H
 #define DOMAIN_H
 
-#include <config.h>
+#include <plat/config.h>
 
 typedef unsigned short dom_t;
 

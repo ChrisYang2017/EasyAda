@@ -1,9 +1,9 @@
 #ifndef SPINLOCK_H
 #define SPINLOCK_H
 
-#include "config.h"
-#include "atomic.h"
-#include "dprintf.h"
+#include <plat/config.h>
+#include <core/atomic.h>
+#include <core/dprintf.h>
 
 typedef struct sp_spinlock_t {
 	atomic_t data;

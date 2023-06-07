@@ -1,22 +1,19 @@
+#include <arch/armv8-a/scr.h>
+#include <arch/cortex-a55/exception.h>
+#include <stdlib/ks_string.h>
+#include <tools/rbtree.h>
 #include <core/syscall.h>
 #include <core/fault.h>
 #include <core/mm.h>
 #include <core/schedule.h>
 #include <core/task.h>
-
 #include <caps/cnode.h>
 #include <caps/capability.h>
 #include <caps/task.h>
-
-#include <stdlib/ks_string.h>
-#include <tools/rbtree.h>
-
 #include <uapi/errors.h>
 #include <uapi/fault.h>
 #include <uapi/syscall.h>
 
-#include "scr.h"
-#include "exception.h"
 
 #define SYSCALL_DEFINE(name)                                                  \
 	void sys_##name(unsigned long sn, unsigned long a0, unsigned long a1, \

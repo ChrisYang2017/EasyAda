@@ -1,7 +1,7 @@
 #ifndef STDLIB_ASSERT_H
 #define STDLIB_ASSERT_H
 
-#include "config.h"
+#include <plat/config.h>
 #include <core/dprintf.h>
 
 #ifdef CONFIG_DEBUG
