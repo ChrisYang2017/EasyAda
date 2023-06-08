@@ -15,7 +15,7 @@ export MAKE
 # layout
 ROOT_DIR := $(shell pwd)
 OUTDIR  = $(ROOT_DIR)/output
-K_OUTDIR  = $(OUTDIR)/kernel
+K_OUTDIR  = $(OUTDIR)
 K_DIR = $(ROOT_DIR)
 
 export ROOT_DIR
@@ -70,13 +70,13 @@ INCLUDES := $(KERNEL_INCLUDES)
 export INCLUDES
 
 # by platform
-platforms := $(patsubst plat/%/defconfig, %, $(wildcard plat/*/defconfig))
+platforms := $(patsubst kernel/plat/%/defconfig, %, $(wildcard kernel/plat/*/defconfig))
 .PHONY: ${platforms}_config
 ${platforms}_config:
 	${Q}if [ -f .config ]; then make distclean; fi
-	${Q}cp -v $(patsubst %_config,plat/%/defconfig,$@) .config
+	${Q}cp -v $(patsubst %_config,kernel/plat/%/defconfig,$@) .config
 	${Q}mkdir -p include/generated
-	${Q}cp -v $(patsubst %_config,plat/%/autoconf.h,$@) include/generated/autoconf.h
+	${Q}cp -v $(patsubst %_config,kernel/plat/%/autoconf.h,$@) include/generated/autoconf.h
 
 config:
 	$(Q)echo "support platforms:"
