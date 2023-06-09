@@ -78,9 +78,9 @@ ${platforms}_config:
 	${Q}mkdir -p include/generated
 	${Q}cp -v $(patsubst %_config,kernel/plat/%/autoconf.h,$@) include/generated/autoconf.h
 
-config:
+defconfig:
 	$(Q)echo "support platforms:"
-	$(Q)for plat in "$(platforms)"; 	\
+	$(Q)for plat in $(platforms); 	\
 	do 					\
 		echo " make $${plat}_config"; 	\
 	done;
