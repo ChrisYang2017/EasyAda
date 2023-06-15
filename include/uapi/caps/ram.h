@@ -4,9 +4,9 @@
 //#include "dprintf.h" TODO remove
 #include <plat/config.h>
 #include <tools/macros.h>
-#include <uapi/caps/capability.h>
 
-#include <bootinfo.h>     //uapi
+#include "../bootinfo.h"
+#include "capability.h"
 
 enum cap_ram_type { CAP_RAM_KERNEL, CAP_RAM_NORMAL, CAP_RAM_DEVICE };
 
