@@ -1,5 +1,5 @@
-obj-y += ${ARMV}/
-obj-$(CONFIG_CPU_CORTEX_A55) += cortex-a55/
+obj-y += armv8-a/
+obj-y += cortex-a55/
 obj-y += cpsr.o
 obj-y += driver/
 obj-y += atomic.o
