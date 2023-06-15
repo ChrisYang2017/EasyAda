@@ -1,55 +1,56 @@
 
-self      	:= ${ROOT_DIR}/scripts/Makefile.build.mk
-
--include ${ROOT_DIR}/.config
-
-CONFIG_EXTRA_LD_LIBS:= -L $(shell dirname $(shell ${CC} -print-libgcc-file-name)) -lgcc
-
-obj-y    :=
-subdir-y        :=
-
-ifeq ($(obj),)
-obj := .
+ifeq ($(component),)
+$(error "component: empty")
 endif
 
-kbuild-dir  := ${ROOT_DIR}/$(obj)
+export BINARY_DIR
+export SOURCE_DIR
 
--include $(kbuild-dir)/Kbuild
+BINARY_CURRENT_DIR := $(BINARY_DIR)/$(component)
+SOURCE_CURRENT_DIR := $(SOURCE_DIR)/$(component)
 
-__subdir-y  := $(patsubst %/,%,$(filter %/, $(obj-y)))
-subdir-y    += $(strip $(__subdir-y))
-subdir-y    := $(addprefix $(obj)/,$(subdir-y))
-.PHONY      : $(subdir-y)
+ifeq ($(CONFIG_DIR),)
+    CONFIG_DIR := $(SOURCE_DIR)
+endif
 
-subdir_objs := $(foreach f,$(subdir-y),$(K_OUTDIR)/$(f)/built-in.o)
+-include ${CONFIG_DIR}/.config
 
-cur_objs    := $(filter-out %/, $(obj-y))
-cur_objs    := $(addprefix $(K_OUTDIR)/$(obj)/,$(cur_objs))
+obj-y :=
+subdir-y  :=
 
-build : $(K_OUTDIR)/$(obj) $(subdir-y) $(K_OUTDIR)/$(obj)/built-in.o
-.PHONY : build
+-include ${SOURCE_CURRENT_DIR}/Kbuild
 
-$(subdir-y):
-	$(Q)$(MAKE) -f $(self) obj=$@
+objs := $(addprefix $(BINARY_CURRENT_DIR)/,$(filter %.o,$(obj-y)))
 
-$(K_OUTDIR)/$(obj)/built-in.o : $(cur_objs) $(subdir_objs)
+sub_components += $(patsubst %/,%,$(filter %/,$(obj-y)))
+sub_components := $(foreach d,$(sub_components),$(component)/$(d))
+
+builtin := $(BINARY_CURRENT_DIR)/built-in.o
+sub_builtins := $(foreach sub,$(sub_components),$(BINARY_DIR)/$(sub)/built-in.o)
+
+all : $(builtin)
+
+$(builtin) : $(component)
 	$(Q)echo " LD      $@"
-	${Q}${LD} --start-group $(filter %.o,$^) --end-group -Map=$@.map ${LDFLAGS} -r -o $@
+	${Q}${LD} --start-group $(objs) $(sub_builtins) --end-group -Map=$@.map ${LDFLAGS} -r -o $@
 
-$(K_OUTDIR)/$(obj)/%.o : $(obj)/%.c
+.PHONY: $(component) $(sub_components)
+$(component) : $(BINARY_CURRENT_DIR) $(objs) $(sub_components)
+
+$(BINARY_CURRENT_DIR) : $(BINARY_DIR)
+	$(Q)echo ' mkdir   $@'
+	$(Q)-mkdir -p $@
+
+$(BINARY_CURRENT_DIR)/%.o : $(SOURCE_CURRENT_DIR)/%.c
 	$(Q)echo ' CC      $@'
 	${Q}${CC} ${CFLAGS} ${INCLUDES} -M -MF $@.dep -c $< -o $@
 	${Q}${CC} ${CFLAGS} ${INCLUDES} -c $< -o $@
 
-$(K_OUTDIR)/$(obj)/%.o : $(obj)/%.S
+$(BINARY_CURRENT_DIR)/%.o : $(SOURCE_CURRENT_DIR)/%.S
 	$(Q)echo ' AS      $@'
 	${Q}${CC} ${CFLAGS} ${INCLUDES} -M -MF $@.dep -c $< -o $@
 	${Q}${CC} ${CFLAGS} ${INCLUDES} -c $< -o $@
 
-$(K_OUTDIR)/$(obj):
-	$(Q)echo ' mkdir   $@'
-	$(Q)-mkdir $@
-
-.PHONY : $(PHONY)
-
-.PHONY: FORCE
+self := ${SOURCE_DIR}/scripts/Makefile.build.mk
+$(sub_components) :
+	$(Q)$(MAKE) -f $(self) component=$@
