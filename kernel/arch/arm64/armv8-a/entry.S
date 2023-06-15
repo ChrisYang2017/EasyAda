@@ -42,7 +42,7 @@ _start:
     sub x2, x1, x2
     ldr x3, =CONFIG_LOAD_ADDR
     add x1, x2 , x3
-
+    msr sp_el1,x1
     mov sp, x1
 
     ldr x0, =vectors_entry
@@ -51,6 +51,7 @@ _start:
     ldr x3, =CONFIG_LOAD_ADDR
     add x2, x2, x3
     msr vbar_el1, x2
+    bl arm64_elX_to_el1
 
 #ifdef MMU_ENABLE
     ldr x8, =MMU_MAIR_ATTR1 | MMU_MAIR_ATTR2 | MMU_MAIR_ATTR3
