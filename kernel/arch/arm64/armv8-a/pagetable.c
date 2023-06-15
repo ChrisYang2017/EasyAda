@@ -201,12 +201,14 @@ void page_table_switch_to(page_table_t *pd, int iskernel)
 {
 	unsigned long base = allocator_pbase((unsigned long)pd);
 
+	dsb();
 	if (iskernel) {
 		scr_write_TTBR1_EL1((uint64_t)base);
 
 	} else {
 		scr_write_TTBR0_EL1((uint64_t)base);
 	}
+	isb();
 
 	assert(base != 0);
 }
