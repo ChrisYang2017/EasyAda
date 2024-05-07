@@ -34,34 +34,25 @@ extern unsigned long k_shared_end;
 extern unsigned long rs_ro_size;
 
 const region_t SHARED_RO ksram[] = {
-	{ .pbase = CONFIG_LOAD_ADDR, .vbase = CONFIG_EXEC_ADDR, .size = 128 MB },
-	{ .size = 0 },
+    { .pbase = CONFIG_LOAD_ADDR, .vbase = CONFIG_EXEC_ADDR, .size = 128 MB },
+    { .size = 0 },
 };
 
 const region_t SHARED_RO paksram[] = {
-	{ .pbase = CONFIG_LOAD_ADDR + 128 MB,
-	  .vbase = CONFIG_EXEC_ADDR + 128 MB,
-	  .size = 128 MB },
-	{ .size = 0 },
+    { .pbase = CONFIG_LOAD_ADDR + 128 MB, .vbase = CONFIG_EXEC_ADDR + 128 MB, .size = 128 MB },
+    { .size = 0 },
 };
 
-const region_t SHARED_RO ksdev[] = { { .pbase = DEVICE_PBASE_UART,
-				       .vbase = DEVICE_VBASE_UART,
-				       .size = DEVICE_SIZE_UART1 },
-				     { .pbase = DEVICE_PBASE_GIC,
-				       .vbase = DEVICE_VBASE_GIC,
-				       .size = DEVICE_SIZE_GIC },
-				     { .size = 0 } };
+const region_t SHARED_RO ksdev[] = {
+    { .pbase = DEVICE_PBASE_UART, .vbase = DEVICE_VBASE_UART, .size = DEVICE_SIZE_UART1 },
+    { .pbase = DEVICE_PBASE_GIC, .vbase = DEVICE_VBASE_GIC, .size = DEVICE_SIZE_GIC },
+    { .size = 0 }
+};
 
-const region_t SHARED_RO usram[] = { { .pbase = 0x20000000,
-				       .vbase = CONFIG_ROOTSERVER_EXEC_ADDR +
-						128 MB,
-				       .size = 128 MB },
-				     { .size = 0 } };
+const region_t SHARED_RO
+    usram[] = { { .pbase = 0x20000000, .vbase = CONFIG_ROOTSERVER_EXEC_ADDR + 128 MB, .size = 128 MB }, { .size = 0 } };
 
 const region_t SHARED_RO usdev[] = {
-	{ .pbase = DEVICE_PBASE_UART,
-	  .vbase = CONFIG_ROOTSERVER_RDEV_ADDR,
-	  .size = DEVICE_SIZE_UART1 },
-	{ .size = 0 },
+    { .pbase = DEVICE_PBASE_UART, .vbase = CONFIG_ROOTSERVER_RDEV_ADDR, .size = DEVICE_SIZE_UART1 },
+    { .size = 0 },
 };

@@ -17,13 +17,13 @@
 
 #define DISABLE_BUDDY_PAGE_TABLE
 
-void pagetable_test(void);
+void          pagetable_test(void);
 unsigned long allocator_pbase(unsigned long vbase);
 unsigned long allocator_vbase(unsigned long pbase);
 
-void allocator_init(uint64_t *initsect_v, uint64_t *initsect_f);
+void  allocator_init(uint64_t *initsect_v, uint64_t *initsect_f);
 void *allocator_alloc_block(unsigned int size);
-int allocator_free_block(unsigned long begin);
+int   allocator_free_block(unsigned long begin);
 
 void show_pagetbale_alloctor_status(void);
 
@@ -35,41 +35,41 @@ void pagetable_alloctor_test(void);
 
 static inline int vaddr_in_region(unsigned long va, const region_t *r)
 {
-	if ((va >= r->vbase) && (va <= (r->vbase + r->size))) {
-		return 1;
-	}
-	return 0;
+    if ((va >= r->vbase) && (va <= (r->vbase + r->size))) {
+        return 1;
+    }
+    return 0;
 }
 
 static inline int paddr_in_region(unsigned long pa, const region_t *r)
 {
-	if ((pa >= r->pbase) && (pa <= (r->pbase + r->size))) {
-		return 1;
-	}
-	return 0;
+    if ((pa >= r->pbase) && (pa <= (r->pbase + r->size))) {
+        return 1;
+    }
+    return 0;
 }
 
 static inline int get_bit0_pos(unsigned int number)
 {
-	int pos = 0;
-	while (number != 0U) {
-		if (!(number & 0x1U)) {
-			break;
-		}
-		number >>= 1;
-		pos++;
-	}
-	return pos;
+    int pos = 0;
+    while (number != 0U) {
+        if (!(number & 0x1U)) {
+            break;
+        }
+        number >>= 1;
+        pos++;
+    }
+    return pos;
 }
 
 static inline void set_pos_bit1(unsigned int *numebr, unsigned int pos)
 {
-	(*numebr) |= (unsigned int)((unsigned int)0x1 << pos);
+    (*numebr) |= (unsigned int)((unsigned int)0x1 << pos);
 }
 
 static inline void set_pos_bit0(unsigned int *numebr, unsigned int pos)
 {
-	(*numebr) &= ~((unsigned int)1 << pos);
+    (*numebr) &= ~((unsigned int)1 << pos);
 }
 
 #endif

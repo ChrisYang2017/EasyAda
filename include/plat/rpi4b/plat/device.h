@@ -19,29 +19,31 @@
 #include <stdlib/string.h>
 #include <tools/list.h>
 
-#define DEV_MAX_NAME 256
+#define DEV_MAX_NAME     256
 #define device_name(dev) dev->name
 extern list_t dev_list;
 
 typedef struct {
-  char name[DEV_MAX_NAME];
-  list_t list;
+    char   name[DEV_MAX_NAME];
+    list_t list;
 } device_t;
 
 typedef struct {
-  uint32_t is_sd;
-  device_t blk_dev;
+    uint32_t is_sd;
+    device_t blk_dev;
 } blk_device_t;
 
-static inline device_t *find_dev(const char *name) {
-  device_t *dev;
+static inline device_t *find_dev(const char *name)
+{
+    device_t *dev;
 
-  list_foreach(dev, &dev_list, device_t, list) {
-    if (0 == strncmp(device_name(dev), name, DEV_MAX_NAME)) {
-      return dev;
+    list_foreach(dev, &dev_list, device_t, list)
+    {
+        if (0 == strncmp(device_name(dev), name, DEV_MAX_NAME)) {
+            return dev;
+        }
     }
-  }
-  return NULL;
+    return NULL;
 }
 
 #define DEVICE_PBASE_UART 0xfe210000

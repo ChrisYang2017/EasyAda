@@ -16,46 +16,43 @@
 #include <tools/macros.h>
 #include <core/dprintf.h>
 
-
 #define FREQUENCY 3000000;
 uint32_t timer_frequency;
-#define MRS_CNTFRQ_EL0(value) \
-	asm volatile("mrs %0,CNTFRQ_EL0\n\t" : "=r"(value))
-#define PT_SET_NEXT(us_time, tick_to_time)                     \
-	asm volatile("mul x1,%0,%1\n\t"                        \
-		     "msr CNTP_TVAL_EL0,x1 \n\t"               \
-		     "mov x0,#0x01\n\t"                        \
-		     "msr cntp_ctl_el0,x0\n\t" ::"r"(us_time), \
-		     "r"(tick_to_time))
+#define MRS_CNTFRQ_EL0(value) asm volatile("mrs %0,CNTFRQ_EL0\n\t" : "=r"(value))
+#define PT_SET_NEXT(us_time, tick_to_time)                 \
+    asm volatile("mul x1,%0,%1\n\t"                        \
+                 "msr CNTP_TVAL_EL0,x1 \n\t"               \
+                 "mov x0,#0x01\n\t"                        \
+                 "msr cntp_ctl_el0,x0\n\t" ::"r"(us_time), \
+                 "r"(tick_to_time))
 void BOOTONLY gpt1_init(void)
 {
-	uint64_t rval = 0;
+    uint64_t rval = 0;
 
-	pt_enable_int();
-	timer_frequency = FREQUENCY;
-	asm volatile("mrs %0, CNTKCTL_EL1" : "=r"(rval));
-	dprintf("CNTKCTL_EL1 = 0x%x\n", rval);
-	rval |= 1;
-	asm volatile("msr CNTKCTL_EL1, %0" ::"r"(rval));
-	dprintf("current timer frequency:%d HZ\n", timer_frequency);
-	(void)pt_set_next(1000000);
+    pt_enable_int();
+    timer_frequency = FREQUENCY;
+    asm volatile("mrs %0, CNTKCTL_EL1" : "=r"(rval));
+    dprintf("CNTKCTL_EL1 = 0x%x\n", rval);
+    rval |= 1;
+    asm volatile("msr CNTKCTL_EL1, %0" ::"r"(rval));
+    dprintf("current timer frequency:%d HZ\n", timer_frequency);
+    (void)pt_set_next(1000000);
 }
 uint64_t boot_start_time, boot_end_time;
-void boottime_calculate(void)
+void     boottime_calculate(void)
 {
-	MRS_CNTPCT_EL0(boot_end_time);
-	uint64_t boot_time_diff =
-		(boot_end_time - boot_start_time) * 1000U / timer_frequency;
-	dprintf("boot time cost:%ld MS\n", boot_time_diff);
+    MRS_CNTPCT_EL0(boot_end_time);
+    uint64_t boot_time_diff = (boot_end_time - boot_start_time) * 1000U / timer_frequency;
+    dprintf("boot time cost:%ld MS\n", boot_time_diff);
 }
 uint32_t pt_set_next(uint64_t us_time)
 {
-	uint32_t reserve = pt_get_left();
-	uint64_t tick_to_time = timer_frequency / 1000000U;
-	if (0UL == us_time) {
-		pt_disable();
-	} else {
-		PT_SET_NEXT(us_time, tick_to_time);
-	}
-	return reserve;
+    uint32_t reserve      = pt_get_left();
+    uint64_t tick_to_time = timer_frequency / 1000000U;
+    if (0UL == us_time) {
+        pt_disable();
+    } else {
+        PT_SET_NEXT(us_time, tick_to_time);
+    }
+    return reserve;
 }

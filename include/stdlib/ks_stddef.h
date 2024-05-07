@@ -19,7 +19,7 @@ typedef char bool;
 typedef unsigned int size_t;
 
 #ifndef bool
-#define true (1)
+#define true  (1)
 #define false (0)
 #endif
 
@@ -29,7 +29,7 @@ typedef unsigned int size_t;
 
 #ifndef CONFIG_KPRINTF_MUTE
 #define CONFIG_KPRINTF_MUTE_IPCBUFFER (0)
-#define CONFIG_KPRINTF_MUTE_SYSCALL (0)
+#define CONFIG_KPRINTF_MUTE_SYSCALL   (0)
 #define CONFIG_KPRINTF_MUTE_PAGETABLE (0)
 #define CONFIG_KPRINTF_MUTE_ADDRSPACE (0)
 #else
@@ -46,18 +46,16 @@ typedef unsigned int size_t;
 #define CONFIG_KPRINTF_MUTE_KADDRSPACE 0
 #endif
 #define CONFIG_KPRINTF_MUTE_IPCBUFFER CONFIG_KPRINTF_MUTE_KIPCBUFFER
-#define CONFIG_KPRINTF_MUTE_SYSCALL CONFIG_KPRINTF_MUTE_KSYSCALL
+#define CONFIG_KPRINTF_MUTE_SYSCALL   CONFIG_KPRINTF_MUTE_KSYSCALL
 #define CONFIG_KPRINTF_MUTE_PAGETABLE CONFIG_KPRINTF_MUTE_KPAGETABLE
 #define CONFIG_KPRINTF_MUTE_ADDRSPACE CONFIG_KPRINTF_MUTE_KADDRSPACE
 #endif
 
 #define DPRINTF_MUTE_THREAD (1)
-#define DPRINTF_MUTE_FAULT (1)
+#define DPRINTF_MUTE_FAULT  (1)
 
-#define DEBUG_PRINT_MSG(msg) \
-	kprintf("[debug] " msg " at %s %d %s\n", __FILE__, __LINE__, __func__)
-#define DEBUG_PRINT_ARG(msg, ...)                                   \
-	kprintf("[debug] " #__VA_ARGS__ " = " msg " at %s %d %s\n", \
-		__VA_ARGS__, __FILE__, __LINE__, __func__)
+#define DEBUG_PRINT_MSG(msg) kprintf("[debug] " msg " at %s %d %s\n", __FILE__, __LINE__, __func__)
+#define DEBUG_PRINT_ARG(msg, ...) \
+    kprintf("[debug] " #__VA_ARGS__ " = " msg " at %s %d %s\n", __VA_ARGS__, __FILE__, __LINE__, __func__)
 
 #endif

@@ -16,125 +16,121 @@
 #include <caps/task.h>
 #include <caps/cnode.h>
 
-
 void tcb_recycle(tcb_t *tcb)
 {
-	if (cap_is_empty(&tcb->cnode) == 0) {
-		cap_cnode_put(&tcb->cnode);
-	}
+    if (cap_is_empty(&tcb->cnode) == 0) {
+        cap_cnode_put(&tcb->cnode);
+    }
 
-	if (tcb->addrspace.pg != NULL) {
-		addrspace_put(&tcb->addrspace);
-	}
+    if (tcb->addrspace.pg != NULL) {
+        addrspace_put(&tcb->addrspace);
+    }
 
-	if (tcb->ipcbuffer != NULL) {
-		/* PRQA S 0326 1 */
-		(void)allocator_free((unsigned long)tcb->ipcbuffer,
-				     sizeof(ipcbuffer_t));
-	}
+    if (tcb->ipcbuffer != NULL) {
+        /* PRQA S 0326 1 */
+        (void)allocator_free((unsigned long)tcb->ipcbuffer, sizeof(ipcbuffer_t));
+    }
 
-	(void)allocator_free((unsigned long)tcb, sizeof(tcb_t));
+    (void)allocator_free((unsigned long)tcb, sizeof(tcb_t));
 
-	endpoint_clean_callers(tcb);
+    endpoint_clean_callers(tcb);
 }
 
 void task_init(tcb_t *tcb, uint32_t type)
 {
-	int i;
-	static unsigned int thread_id = 10;
-	context_init(task_get_context(tcb), (int)type);
+    int                 i;
+    static unsigned int thread_id = 10;
+    context_init(task_get_context(tcb), (int)type);
 
-	tcb->type = type;
-	tcb->magic = TCB_MAGIC;
-	tcb->id = thread_id;
-	thread_id++;
-	tcb->affinity = 0;
-	tcb->cpu_set = AFFINITY_CPU0;
+    tcb->type  = type;
+    tcb->magic = TCB_MAGIC;
+    tcb->id    = thread_id;
+    thread_id++;
+    tcb->affinity = 0;
+    tcb->cpu_set  = AFFINITY_CPU0;
 
-	tcb->timeslice.readytime.time = timer_current().time;
-	tcb->timeslice.timeslice = CONFIG_DEFUALT_TIMESLICE;
-	tcb->timeslice.timeleft = tcb->timeslice.timeslice;
+    tcb->timeslice.readytime.time = timer_current().time;
+    tcb->timeslice.timeslice      = CONFIG_DEFUALT_TIMESLICE;
+    tcb->timeslice.timeleft       = tcb->timeslice.timeslice;
 
-	tcb->currentts = &(tcb->timeslice);
+    tcb->currentts = &(tcb->timeslice);
 
-	tcb->state = TASK_INACTIVE;
-	tcb->flags = 0;
-	tcb->domain = 0;
+    tcb->state  = TASK_INACTIVE;
+    tcb->flags  = 0;
+    tcb->domain = 0;
 
-	tcb->maxpriority = CONFIG_DEFAULT_PRIORITY;
-	tcb->priority = CONFIG_DEFAULT_PRIORITY;
-	tcb->ipcbuffer = NULL;
-	tcb->faulthandler = NULL;
+    tcb->maxpriority  = CONFIG_DEFAULT_PRIORITY;
+    tcb->priority     = CONFIG_DEFAULT_PRIORITY;
+    tcb->ipcbuffer    = NULL;
+    tcb->faulthandler = NULL;
 
-	tcb->proc_idx = 0;
-	tcb->owner = NULL;
-	tcb->rtn = NULL;
-	tcb->detached = '\0';
+    tcb->proc_idx = 0;
+    tcb->owner    = NULL;
+    tcb->rtn      = NULL;
+    tcb->detached = '\0';
 
-	tcb->cancelstate = '\0';
-	tcb->canceltype = '\0';
-	tcb->canceled = '\0';
+    tcb->cancelstate = '\0';
+    tcb->canceltype  = '\0';
+    tcb->canceled    = '\0';
 
-	tcb->woken_by_cancel = '\0';
-	tcb->condvar_avail = '\0';
+    tcb->woken_by_cancel = '\0';
+    tcb->condvar_avail   = '\0';
 
-	for (i = 0; i < PTHREAD_KEY_1STLEVEL_SIZE; i++) {
-		tcb->specific[i] = NULL;
-	}
+    for (i = 0; i < PTHREAD_KEY_1STLEVEL_SIZE; i++) {
+        tcb->specific[i] = NULL;
+    }
 
-	tcb->cleanup = NULL;
+    tcb->cleanup = NULL;
 
-	tcb->calledep = NULL;
-	tcb->mm.mmap_index = 0;
+    tcb->calledep      = NULL;
+    tcb->mm.mmap_index = 0;
 
-	list_init(&tcb->callernode);
-	list_init(&tcb->callers);
+    list_init(&tcb->callernode);
+    list_init(&tcb->callers);
 
-	task_set_name(tcb, "Unset");
-	cap_make_empty(&tcb->cnode);
-	list_init(&tcb->runlist);
-	object_init(&tcb->obj);
-	object_init(&tcb->addrspace.obj);
+    task_set_name(tcb, "Unset");
+    cap_make_empty(&tcb->cnode);
+    list_init(&tcb->runlist);
+    object_init(&tcb->obj);
+    object_init(&tcb->addrspace.obj);
 }
 
 void task_switch_prepare(tcb_t *to, tcb_t *from)
 {
-	(void)from;
+    (void)from;
 
 #ifdef DISABLE_MMU_ASID
-	page_table_switch_to(to->addrspace.pg,
-			     (to->type == TTYPE_USER) ? 0 : 1);
+    page_table_switch_to(to->addrspace.pg, (to->type == TTYPE_USER) ? 0 : 1);
 #else
-	page_table_switch_to_asid(to->addrspace.pg, to->addrspace.asid,
-				  (to->type == TTYPE_USER) ? 0 : 1);
+    page_table_switch_to_asid(to->addrspace.pg, to->addrspace.asid, (to->type == TTYPE_USER) ? 0 : 1);
 
 #endif
 }
 
 void task_clone(tcb_t *target, tcb_t *src, unsigned long id)
 {
-	(void)id;
-	tcb_get(src);
+    (void)id;
+    tcb_get(src);
 
-	cap_cnode_copy(&target->cnode, &src->cnode);
+    cap_cnode_copy(&target->cnode, &src->cnode);
 
-	prepare_thread_addrspace(&target->addrspace, &src->addrspace);
+    prepare_thread_addrspace(&target->addrspace, &src->addrspace);
 
-	if (src->faulthandler != NULL) {
-		endpoint_get(src->faulthandler);
-		target->faulthandler = src->faulthandler;
-	}
+    if (src->faulthandler != NULL) {
+        endpoint_get(src->faulthandler);
+        target->faulthandler = src->faulthandler;
+    }
 
-	target->priority = src->priority;
-	target->maxpriority = src->maxpriority;
+    target->priority    = src->priority;
+    target->maxpriority = src->maxpriority;
 #ifdef CONFIG_NEW_TIME
-	target->timeslice.readytime = src->timeslice.readytime;
-	target->timeslice.timeslice = src->timeslice.timeslice;
-	target->timeslice.timeleft = target->timeslice.timeslice;
+    target->timeslice.readytime = src->timeslice.readytime;
+    target->timeslice.timeslice = src->timeslice.timeslice;
+    target->timeslice.timeleft  = target->timeslice.timeslice;
 #else
-	target->readytime = src->readytime;
-	target->timeslice = src->timeslice;
+    target->readytime = src->readytime;
+    target->timeslice = src->timeslice;
 #endif
 
-	(void)tcb_put(src);
+    (void)tcb_put(src);
 }

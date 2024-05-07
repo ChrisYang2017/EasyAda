@@ -30,330 +30,321 @@
 
 #define IPI_TASK_EMPTY ((tcb_t *)0)
 
-#define TTYPE_USER (0x00U)
+#define TTYPE_USER   (0x00U)
 #define TTYPE_KERNEL 0xff
 
 #define TCB_MAGIC (0x6D746362U)
 
-#define TASK_READY (0x0000)
-#define TASK_SLEEP (0x0001)
+#define TASK_READY   (0x0000)
+#define TASK_SLEEP   (0x0001)
 #define TASK_BLOCKED (0x0002)
 
-#define TASK_INACTIVE (0x8001)
-#define TASK_IDLE (0x8002)
+#define TASK_INACTIVE    (0x8001)
+#define TASK_IDLE        (0x8002)
 #define TASK_EXIT_ZOMBIE (0x8004)
-#define TASK_DIED (0x8008)
+#define TASK_DIED        (0x8008)
 
-#define TASK_FBIT_REPORT \
-	(0x0001)
-#define TASK_FBIT_CALL \
-	(0x0002)
+#define TASK_FBIT_REPORT (0x0001)
+#define TASK_FBIT_CALL   (0x0002)
 
-#define AFFINITY_CPU0 (1UL << 0)
-#define AFFINITY_CPU1 (1UL << 1)
-#define AFFINITY_CPU2 (1UL << 2)
-#define AFFINITY_CPU3 (1UL << 3)
-#define AFFINITY_CPU_ALL \
-	(AFFINITY_CPU0 | AFFINITY_CPU1 | AFFINITY_CPU2 | AFFINITY_CPU3)
+#define AFFINITY_CPU0    (1UL << 0)
+#define AFFINITY_CPU1    (1UL << 1)
+#define AFFINITY_CPU2    (1UL << 2)
+#define AFFINITY_CPU3    (1UL << 3)
+#define AFFINITY_CPU_ALL (AFFINITY_CPU0 | AFFINITY_CPU1 | AFFINITY_CPU2 | AFFINITY_CPU3)
 
-#define PTHREAD_KEYS_MAX 1024
+#define PTHREAD_KEYS_MAX          1024
 #define PTHREAD_KEY_2NDLEVEL_SIZE 32
-#define PTHREAD_KEY_1STLEVEL_SIZE                             \
-	((PTHREAD_KEYS_MAX + PTHREAD_KEY_2NDLEVEL_SIZE - 1) / \
-	 PTHREAD_KEY_2NDLEVEL_SIZE)
+#define PTHREAD_KEY_1STLEVEL_SIZE ((PTHREAD_KEYS_MAX + PTHREAD_KEY_2NDLEVEL_SIZE - 1) / PTHREAD_KEY_2NDLEVEL_SIZE)
 
 typedef struct timeslice_s {
-	time_t readytime;
-	unsigned int timeslice;
-	unsigned int timeleft;
+    time_t       readytime;
+    unsigned int timeslice;
+    unsigned int timeleft;
 } timeslice_t;
 
 struct vm_area_struct {
-	unsigned long vm_start;
-	unsigned long vm_end;
-	unsigned long heap_addr;
-	unsigned long size;
-	unsigned long vm_page_prot;
-	unsigned long pm_start;
-	unsigned long pm_end;
+    unsigned long vm_start;
+    unsigned long vm_end;
+    unsigned long heap_addr;
+    unsigned long size;
+    unsigned long vm_page_prot;
+    unsigned long pm_start;
+    unsigned long pm_end;
 
-	char libname[64];
+    char libname[64];
 };
 #define TASK_MAX_MMAP_COUNT 30
 struct mm_struct {
-	struct vm_area_struct mmap[TASK_MAX_MMAP_COUNT];
-	unsigned char mmap_index;
+    struct vm_area_struct mmap[TASK_MAX_MMAP_COUNT];
+    unsigned char         mmap_index;
 
-	unsigned long end_pm_addr;
-	unsigned long mmap_base;
-	unsigned long start_code, end_code, start_data, end_data;
-	unsigned long start_brk, brk, start_stack;
+    unsigned long end_pm_addr;
+    unsigned long mmap_base;
+    unsigned long start_code, end_code, start_data, end_data;
+    unsigned long start_brk, brk, start_stack;
 };
 
 struct space_struct {
-	struct mm_struct mm;
-	unsigned int space_index;
-	unsigned int elf_index;
+    struct mm_struct mm;
+    unsigned int     space_index;
+    unsigned int     elf_index;
 };
 
 typedef struct task_control_block {
-	uint32_t magic;
-	uint32_t id;
-	uint32_t affinity;
-	uint32_t cpu_set;
+    uint32_t magic;
+    uint32_t id;
+    uint32_t affinity;
+    uint32_t cpu_set;
 
-	uint32_t type;
+    uint32_t type;
 #ifdef CONFIG_KERNEL_MCS
 
 #else
-	timeslice_t timeslice;
-	timeslice_t *currentts;
+    timeslice_t  timeslice;
+    timeslice_t *currentts;
 #endif
-	uint32_t state;
-	uint32_t flags;
+    uint32_t state;
+    uint32_t flags;
 
-	dom_t domain;
+    dom_t domain;
 
-	cptr_t cptr;
+    cptr_t cptr;
 
-	uint32_t priority;
-	uint32_t maxpriority;
+    uint32_t priority;
+    uint32_t maxpriority;
 
-	void *ipcbuffer;
+    void *ipcbuffer;
 
-	struct mm_struct mm;
-	capability_t cnode;
-	addrspace_t addrspace;
+    struct mm_struct mm;
+    capability_t     cnode;
+    addrspace_t      addrspace;
 
-	endpoint_t *faulthandler;
-	int currentfault;
+    endpoint_t *faulthandler;
+    int         currentfault;
 
-	endpoint_t *calledep;
-	list_t callernode;
-	list_t callers;
+    endpoint_t *calledep;
+    list_t      callernode;
+    list_t      callers;
 
-	list_t runlist;
-	list_t semlist;
-	char name[24];
+    list_t runlist;
+    list_t semlist;
+    char   name[24];
 
-	object_t obj;
-	cptr_t elf_cptr;
-	context_t context;
+    object_t  obj;
+    cptr_t    elf_cptr;
+    context_t context;
 
-	uid_t uid, euid, suid;
-	gid_t gid, egid, sgid;
+    uid_t uid, euid, suid;
+    gid_t gid, egid, sgid;
 #ifdef USE_ONE_STACK
-	context_t *p_context;
-	uint64_t stack;
+    context_t *p_context;
+    uint64_t   stack;
 #endif
-	uint32_t proc_idx;
-	uint64_t stacktop;
+    uint32_t proc_idx;
+    uint64_t stacktop;
 
-	void **rtn;
-	void *owner;
-	char detached;
+    void **rtn;
+    void  *owner;
+    char   detached;
 
-	char cancelstate;
-	char canceltype;
-	char canceled;
+    char cancelstate;
+    char canceltype;
+    char canceled;
 
-	char woken_by_cancel;
-	char condvar_avail;
+    char woken_by_cancel;
+    char condvar_avail;
 
-	void **specific[PTHREAD_KEY_1STLEVEL_SIZE];
+    void **specific[PTHREAD_KEY_1STLEVEL_SIZE];
 
-	struct pthread_cleanup_buffer *cleanup;
+    struct pthread_cleanup_buffer *cleanup;
 
 } DEFAULT_ALINMENT tcb_t;
 
 static inline bool tcb_is_valid(tcb_t *tcb)
 {
-	return tcb->magic == TCB_MAGIC;
+    return tcb->magic == TCB_MAGIC;
 }
 static inline void tcb_get(tcb_t *tcb)
 {
-	(void)object_get(&tcb->obj);
+    (void)object_get(&tcb->obj);
 }
 
 static inline uint32_t task_get_state(tcb_t *task)
 {
-	return task->state;
+    return task->state;
 }
 
 static inline uint32_t task_get_flags(tcb_t *task)
 {
-	return task->flags;
+    return task->flags;
 }
 
 static inline uint32_t task_get_id(tcb_t *task)
 {
-	return task->id;
+    return task->id;
 }
 static inline uint32_t task_get_affinity(tcb_t *task)
 {
-	return task->affinity;
+    return task->affinity;
 }
 static inline void task_set_affinity(tcb_t *task, uint32_t affinity)
 {
-	task->affinity = affinity;
+    task->affinity = affinity;
 }
 
 static inline void task_set_state(tcb_t *tcb, uint32_t state)
 {
-	tcb->state = state;
+    tcb->state = state;
 }
 static inline void task_set_fault(tcb_t *task, int fault)
 {
-	task->currentfault = fault;
+    task->currentfault = fault;
 }
 static inline void task_set_faulthandler(tcb_t *task, endpoint_t *fh)
 {
-	if (task->faulthandler != NULL)
-		endpoint_put(task->faulthandler);
+    if (task->faulthandler != NULL)
+        endpoint_put(task->faulthandler);
 
-	endpoint_get(fh);
-	task->faulthandler = fh;
+    endpoint_get(fh);
+    task->faulthandler = fh;
 }
 
 static inline void task_set_flags(tcb_t *tcb, uint32_t bits)
 {
-	tcb->flags |= bits;
+    tcb->flags |= bits;
 }
 static inline void task_set_addrspace(tcb_t *tcb, addrspace_t *as)
 {
-	tcb->addrspace.pg = as->pg;
+    tcb->addrspace.pg = as->pg;
 }
 static inline void task_clear_flags(tcb_t *tcb, uint32_t bits)
 {
-	tcb->flags &= ~bits;
+    tcb->flags &= ~bits;
 }
 static inline void task_set_domain(tcb_t *tcb, unsigned int domain)
 {
-	if (CONFIG_DOM_NUMBER <= 1) {
-		domain = 0;
-	}
-	tcb->domain = (dom_t)domain;
+    if (CONFIG_DOM_NUMBER <= 1) {
+        domain = 0;
+    }
+    tcb->domain = (dom_t)domain;
 }
 
 static inline dom_t task_get_domain(tcb_t *tcb)
 {
-	return tcb->domain;
+    return tcb->domain;
 }
 static inline ipcbuffer_t *task_get_ipcbuffer(tcb_t *tcb)
 {
-	return tcb->ipcbuffer;
+    return tcb->ipcbuffer;
 }
 static inline int task_get_fault(tcb_t *task)
 {
-	return task->currentfault;
+    return task->currentfault;
 }
 static inline endpoint_t *task_get_faulthandler(tcb_t *task)
 {
-	return task->faulthandler;
+    return task->faulthandler;
 }
 static inline void task_set_priority(tcb_t *tcb, uint32_t prio)
 {
-	tcb->priority = prio;
+    tcb->priority = prio;
 }
 
 static inline void task_set_maxpriority(tcb_t *tcb, uint32_t prio)
 {
-	tcb->maxpriority = prio;
+    tcb->maxpriority = prio;
 }
 static inline unsigned int task_get_priority(tcb_t *task)
 {
-	return task->priority;
+    return task->priority;
 }
 static inline void task_set_timeslice(tcb_t *tcb, unsigned int ts)
 {
 #ifdef CONFIG_NEW_TIME
-	tcb->timeslice.timeslice = ts;
+    tcb->timeslice.timeslice = ts;
 #else
-	tcb->timeslice = ts;
+    tcb->timeslice = ts;
 #endif
 }
 static inline unsigned int task_get_maxpriority(tcb_t *task)
 {
-	return task->maxpriority;
+    return task->maxpriority;
 }
 static inline addrspace_t *task_get_addrspace(tcb_t *task)
 {
-	return &task->addrspace;
+    return &task->addrspace;
 }
 static inline context_t *task_get_context(tcb_t *task)
 {
-	return &task->context;
+    return &task->context;
 }
 static inline unsigned long task_get_pc(tcb_t *task)
 {
-	return context_get_pc(&task->context);
+    return context_get_pc(&task->context);
 }
 static inline unsigned long task_get_retcode(tcb_t *task)
 {
-	return context_get_retcode(&task->context);
+    return context_get_retcode(&task->context);
 }
 static inline capability_t *task_get_cnode(tcb_t *task)
 {
-	return &task->cnode;
+    return &task->cnode;
 }
 static inline void task_set_retcode(tcb_t *tcb, uint64_t retcode)
 {
-	context_set_retcode(task_get_context(tcb), retcode);
+    context_set_retcode(task_get_context(tcb), retcode);
 }
-static inline void task_set_stack(tcb_t *tcb, void *stack, void *ipcbuffer,
-				  unsigned int stacklen)
+static inline void task_set_stack(tcb_t *tcb, void *stack, void *ipcbuffer, unsigned int stacklen)
 {
-	tcb->ipcbuffer = ipcbuffer;
-	/* PRQA S 0326 1 */
-	tcb->stacktop = (uint64_t)stack + stacklen;
-	context_set_stack(task_get_context(tcb), stack, stacklen);
+    tcb->ipcbuffer = ipcbuffer;
+    /* PRQA S 0326 1 */
+    tcb->stacktop = (uint64_t)stack + stacklen;
+    context_set_stack(task_get_context(tcb), stack, stacklen);
 }
 static inline void task_set_entry(tcb_t *tcb, unsigned long entry)
 {
-	context_set_entry(task_get_context(tcb), entry);
+    context_set_entry(task_get_context(tcb), entry);
 }
-static inline void task_set_reg_param(tcb_t *tcb, uint64_t p0, uint64_t p1,
-				      uint64_t p2, uint64_t p3, uint64_t p4,
-				      uint64_t p5, uint64_t p6, uint64_t p7)
+static inline void task_set_reg_param(tcb_t *tcb, uint64_t p0, uint64_t p1, uint64_t p2, uint64_t p3, uint64_t p4,
+                                      uint64_t p5, uint64_t p6, uint64_t p7)
 {
-	context_set_reg_param(task_get_context(tcb), p0, p1, p2, p3, p4, p5, p6,
-			      p7);
+    context_set_reg_param(task_get_context(tcb), p0, p1, p2, p3, p4, p5, p6, p7);
 }
 static inline void task_set_name(tcb_t *task, const char *name)
 {
-	(void)memcpy(task->name, name, sizeof(task->name));
-	task->name[sizeof(task->name) - 1U] = '\0';
+    (void)memcpy(task->name, name, sizeof(task->name));
+    task->name[sizeof(task->name) - 1U] = '\0';
 }
 static inline void task_set_readytime(tcb_t *tcb, time_t ready)
 {
-	tcb->timeslice.readytime = ready;
+    tcb->timeslice.readytime = ready;
 }
 static inline void task_prepare_exit(tcb_t *task)
 {
-	context_prepare_exit(task_get_context(task));
+    context_prepare_exit(task_get_context(task));
 }
 static inline void task_dump_info(tcb_t *task)
 {
-	dprintf("Task: %x, ID: %x, Name: %s, PC: %x\n", (unsigned long)task,
-		task->id, task->name, task_get_pc(task));
+    dprintf("Task: %x, ID: %x, Name: %s, PC: %x\n", (unsigned long)task, task->id, task->name, task_get_pc(task));
 }
 static inline void task_set_cptr(tcb_t *tcb, cptr_t c)
 {
-	tcb->cptr = c;
+    tcb->cptr = c;
 }
 static inline void task_set_elf_cptr(tcb_t *tcb, cptr_t c)
 {
-	tcb->elf_cptr = c;
+    tcb->elf_cptr = c;
 }
-void tcb_recycle(tcb_t *tcb);
+void              tcb_recycle(tcb_t *tcb);
 static inline int tcb_put(tcb_t *tcb)
 {
-	int refcount = object_put(&tcb->obj, 0, 0);
-	if (refcount == 0) {
-		tcb_recycle(tcb);
-	}
+    int refcount = object_put(&tcb->obj, 0, 0);
+    if (refcount == 0) {
+        tcb_recycle(tcb);
+    }
 
-	return refcount;
+    return refcount;
 }
 void task_init(tcb_t *tcb, uint32_t type);
 void task_switch_prepare(tcb_t *to, tcb_t *from);

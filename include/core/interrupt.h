@@ -17,7 +17,7 @@
 #include <core/handler.h>
 
 notification_t *irq_register(unsigned int irq);
-void irq_unregister(notification_t *ntfn);
+void            irq_unregister(notification_t *ntfn);
 
 void irq_prepare_wait(notification_t *ntfn);
 

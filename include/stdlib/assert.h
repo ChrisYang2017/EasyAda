@@ -22,14 +22,14 @@
 #undef assert
 #endif
 
-#define assert(x)                                                             \
-	do {                                                                  \
-		if (!(x)) {                                                   \
-			dprintf(#x " failed at %s.%d\n", __FILE__, __LINE__); \
-			while (1)                                             \
-				;                                             \
-		}                                                             \
-	} while (0)
+#define assert(x)                                                 \
+    do {                                                          \
+        if (!(x)) {                                               \
+            dprintf(#x " failed at %s.%d\n", __FILE__, __LINE__); \
+            while (1)                                             \
+                ;                                                 \
+        }                                                         \
+    } while (0)
 
 #else
 #define assert(x)

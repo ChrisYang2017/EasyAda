@@ -15,9 +15,9 @@
 
 void halt(void)
 {
-	dprintf("oops: system will be halt permanently!\n");
+    dprintf("oops: system will be halt permanently!\n");
 
-	while (1) {
-		;
-	}
+    while (1) {
+        ;
+    }
 }
