@@ -82,7 +82,7 @@ static int handle_config(capability_t *cap, unsigned int msglen, unsigned long e
     /* PRQA S 0326 1 */
     task_set_stack(task, (void *)stack, (void *)ipcbuffer, stacklen);
     if (entry == 1) {
-        task_set_entry(task, CONFIG_ROOTSERVER_EXEC_ADDR);
+        task_set_entry(task, CONFIG_ROOTSERVER_ENTRY_ADDR);
     } else {
         task_set_entry(task, entry);
     }

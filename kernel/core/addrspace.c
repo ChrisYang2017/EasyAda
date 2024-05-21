@@ -104,13 +104,23 @@ void BOOTONLY prepare_addrspace(addrspace_t *as, const image_info_t *image, cons
                          map_mk_attr(MAP_LEVEL_EL0, MAP_TYPE_RAM, MAP_AP_KRW_URW,
                                      MAP_FLAG_SHAREABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL));
 
-        dprintf("map rootserver code section!\n");
+        dprintf("map rootserver rootserver_stack rodata_shared idle idle_stack section!\n");
         dprintf("region_map->va:%x -> pa:%x ,size:%d\n", image->code.vbase, image->code.pbase, image->code.size);
         result =
             addrspace_map(as, image->code.pbase, image->code.vbase, image->code.size,
                           map_mk_attr(MAP_LEVEL_EL0, MAP_TYPE_RAM, MAP_AP_KRW_URW,
                                       MAP_FLAG_EXECUTABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL | MAP_FLAG_SHAREABLE));
         assert(result == 0);
+
+        //todo
+        dprintf("map rootserver code section!\n");
+        dprintf("region_map->va:%x -> pa:%x ,size:%d\n", CONFIG_ROOTSERVER_ENTRY_ADDR, CONFIG_ROOTSERVER_LOAD_ADDR, CONFIG_RS_SIZE);
+        result =
+            addrspace_map(as, CONFIG_ROOTSERVER_LOAD_ADDR, CONFIG_ROOTSERVER_ENTRY_ADDR, CONFIG_RS_SIZE,
+                          map_mk_attr(MAP_LEVEL_EL0, MAP_TYPE_RAM, MAP_AP_KRW_URW,
+                                      MAP_FLAG_EXECUTABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL | MAP_FLAG_SHAREABLE));
+        assert(result == 0);
+
         dprintf("map rootserver rwdata section!\n");
         dprintf("region_map->va:%x -> pa:%x ,size:%d\n", image->rwdata.vbase, image->rwdata.pbase, image->rwdata.size);
         result = addrspace_map(as, image->rwdata.pbase, image->rwdata.vbase, image->rwdata.size,

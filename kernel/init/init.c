@@ -139,7 +139,7 @@ tcb_t *BOOTONLY create_rootserver(uint64_t *initsect_v, uint64_t *initsect_f)
     dprintf("bi->caps_size: %x \n", bi->caps_size);
     rootserver->timeslice.timeleft = rootserver->timeslice.timeslice;
     tcb_get(rootserver);
-    task_set_entry(rootserver, CONFIG_ROOTSERVER_EXEC_ADDR);
+    task_set_entry(rootserver, CONFIG_ROOTSERVER_ENTRY_ADDR);
     task_set_stack(rootserver, pstack, ipcbuff, CONFIG_STACK_SIZE);
     task_set_retcode(rootserver, (unsigned long)bi);
     task_set_state(rootserver, TASK_READY);

@@ -52,37 +52,8 @@ SECTIONS {
     . = ALIGN(CONFIG_PAGE_SIZE);
     k_ro_end = .;
 
-    rs_ro_start = .;
-    .rootserver :
-    {
-        *.o(.rootserver)
-        *.o(.idle)
-    }
-
     . = ALIGN(CONFIG_PAGE_SIZE);
     k_rw_start = .;
-    .idle_stack :
-    {
-        *.o(.idle_stack)
-    }
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    .rootserver_stack :
-    {
-        *.o(.rootserver_stack)
-    }
-
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    k_ro_shared_start = .;
-    .rodata_shared :
-    {
-        *.o(.shared_ro)
-    }
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    k_ro_shared_end = .;
-    rs_ro_end = .;
-    rs_ro_size = rs_ro_end - rs_ro_start;
-
-    . = ALIGN(CONFIG_PAGE_SIZE);
     k_rodata_start = .;
     .rodata :
     {
@@ -124,6 +95,40 @@ SECTIONS {
     . = ALIGN(CONFIG_PAGE_SIZE);
     k_shared_end = .;
 
+
+    . = ALIGN(CONFIG_PAGE_SIZE);
+    rs_ro_start = .;
+
+    . = ALIGN(CONFIG_PAGE_SIZE);
+    .idle_stack :
+    {
+        *.o(.idle_stack)
+    }
+
+    .idle :
+    {
+        *.o(.idle)
+    }
+
+    . = ALIGN(CONFIG_PAGE_SIZE);
+    .rootserver_stack :
+    {
+        *.o(.rootserver_stack)
+    }
+
+    . = ALIGN(CONFIG_PAGE_SIZE);
+    k_ro_shared_start = .;
+    .rodata_shared :
+    {
+        *.o(.shared_ro)
+    }
+    . = ALIGN(CONFIG_PAGE_SIZE);
+    k_ro_shared_end = .;
+    rs_ro_end = .;
+    rs_ro_size = rs_ro_end - rs_ro_start;
+
     k_rw_end = .;
+
+
 }
 

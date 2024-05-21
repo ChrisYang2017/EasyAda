@@ -80,6 +80,7 @@ void BOOTONLY relocate_data(void)
                 (unsigned long)&k_ro_shared_end - CONFIG_EXEC_ADDR);
     region_init(&kernelinfo.rwdata, (unsigned long)&k_rw_start - CONFIG_EXEC_ADDR + CONFIG_LOAD_ADDR,
                 (unsigned long)&k_rw_start, (unsigned long)&k_rw_end - (unsigned long)&k_rw_start);
+
     region_init(&rootserverinfo.code, (unsigned long)&rs_ro_start - CONFIG_EXEC_ADDR + CONFIG_LOAD_ADDR,
                 CONFIG_ROOTSERVER_EXEC_ADDR, (unsigned long)&rs_ro_end - (unsigned long)&rs_ro_start);
 
