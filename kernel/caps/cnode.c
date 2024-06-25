@@ -108,12 +108,15 @@ capability_t *cnode_cptr_lookup(capability_t *cnode, unsigned long cptr, unsigne
     capability_t *ret = NULL;
     unsigned int  guard;
     unsigned int  index;
-    unsigned int  guardlen = cap_cnode_get_guardlen(cnode);
-    unsigned int  radix    = cap_cnode_get_radix(cnode);
+    unsigned int  guardlen;
+    unsigned int  radix;
 
     if ((cnode == NULL) || (cap_get_type(cnode) != CAP_CNODE)) {
         return NULL;
     }
+
+    guardlen = cap_cnode_get_guardlen(cnode);
+    radix    = cap_cnode_get_radix(cnode);
 
     if ((guardlen + radix) <= bits) {
         bits -= guardlen;
