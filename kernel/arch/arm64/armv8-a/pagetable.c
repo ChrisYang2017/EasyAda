@@ -53,7 +53,7 @@ int verify_va_to_pa(page_table_t *pgtbl, uint64_t va, uint64_t t_pa)
         dprintf("error va!cannot verify va to pa!\n");
         return ret;
     } else if (ret == BLOCK_PTP) {
-        pa = (pte->l1_block.pfn) << L1_INDEX_SHIFT;
+        pa = ((uint64_t)pte->l1_block.pfn) << L1_INDEX_SHIFT;
         pa |= GET_VA_OFFSET_L1(va);
         return t_pa == pa ? 0 : -1;
     }
@@ -64,7 +64,7 @@ int verify_va_to_pa(page_table_t *pgtbl, uint64_t va, uint64_t t_pa)
         dprintf("error va!cannot verify va to pa!\n");
         return ret;
     } else if (ret == BLOCK_PTP) {
-        pa = (pte->l2_block.pfn) << L2_INDEX_SHIFT;
+        pa = ((uint64_t)pte->l2_block.pfn) << L2_INDEX_SHIFT;
         pa |= GET_VA_OFFSET_L2(va);
         return t_pa == pa ? 0 : -1;
     }
@@ -76,7 +76,7 @@ int verify_va_to_pa(page_table_t *pgtbl, uint64_t va, uint64_t t_pa)
         return ret;
     }
 
-    pa = (pte->l3_page.pfn) << L3_INDEX_SHIFT;
+    pa = ((uint64_t)pte->l3_page.pfn) << L3_INDEX_SHIFT;
     pa |= GET_VA_OFFSET_L3(va);
 
     return t_pa == pa ? 0 : -1;

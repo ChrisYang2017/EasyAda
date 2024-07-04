@@ -33,6 +33,9 @@ ifneq (,$(wildcard $(CONFIG_DIR)/.config))
     else ifeq ($(CONFIG_PLAT_QEMU_VIRT),y)
       PLAT := qemu_virt
       OFORMAT := elf64-littleaarch64
+    else ifeq ($(CONFIG_PLAT_BLACKSESAME),y)
+      PLAT := blacksesame
+      OFORMAT := elf64-littleaarch64
     else
       $(warning "Unsupported Platform!")
     endif
