@@ -15,10 +15,16 @@
 #include <arch/driver/gic_v2.h>
 #include <stdlib/assert.h>
 #include <core/dprintf.h>
+#include <generated/autoconf.h>
 
 #define DEVICE_SIZE_GIC   (64 * 1024)
 #define DEVICE_SIZE_RES   (4 * 1024)
+// todo, this code will be deleted in HAL
+#ifdef CONFIG_PLAT_QEMU_VIRT
+#define DEVICE_SIZE_GICD  (0x10000)
+#else
 #define DEVICE_SIZE_GICD  (4 * 1024)
+#endif
 #define DEVICE_SIZE_GICC  (4 * 1024)
 #define DEVICE_VBASE_GICD (DEVICE_VBASE_GIC + DEVICE_SIZE_RES)
 #define DEVICE_VBASE_GICC (DEVICE_VBASE_GICD + DEVICE_SIZE_GICD)
