@@ -10,7 +10,7 @@ repository.
 
 ## Mulan PubL v2 syscall note
 
-Note that, the easyAda kernel Mulan PubL v2 license does *not* cover user-level
+Note that, the EasyAda kernel Mulan PubL v2 license does *not* cover user-level
 code that uses kernel services by normal system calls - this is merely
 considered normal use of the kernel, and does *not* fall under the heading of
 "Derivative Work".

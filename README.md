@@ -1,4 +1,4 @@
-easyAda是面向汽车智能驾驶场景的微内核实时操作系统。具有实时性、安全性、可靠性和可扩展性等特点。
+EasyAda是面向汽车智能驾驶场景的微内核实时操作系统。具有实时性、安全性、可靠性和可扩展性等特点。
 
 # 项目特点
 - 采用微内核架构，增加系统的安全性、稳定性和可扩展性
@@ -6,13 +6,13 @@ easyAda是面向汽车智能驾驶场景的微内核实时操作系统。具有�
 - 采用以优先级抢占实时调度式为主、事件驱动、实时优先级以及时间片轮转三种调度方法法融合的线程调度算法，在优先保障实时性的同时兼顾公平性。
 
 # 代码地址
-- git@atomgit.com:puhua/easyAda.git
-- https://atomgit.com/puhua/easyAda.git
+- git@atomgit.com:puhua/easyada.git
+- https://atomgit.com/puhua/easyada.git
 
 # 代码结构
 以下是主要代码结构
 ```
-easyAda
+easyada
 ├── docs  // 项目文档
 ├── include  // 头文件
 ├── kernel  // 微内核实现代码
@@ -34,7 +34,7 @@ easyAda
 ```
 # 根据实际情况替换${}中的内容
 # 获取代码
-$ git clone https://atomgit.com/puhua/easyAda.git
+$ git clone https://atomgit.com/puhua/easyada.git
 
 # 进入代码目录
 $ cd ${path}
@@ -55,12 +55,12 @@ $ make kernel
 ```
 
 # 项目状态
-easyAda目前支持以下平台：
+EasyAda目前支持以下平台：
 - 芯驰G9X
 - 树莓派4B
 
 # 开源许可
-ea-kernel项目遵循木兰公共许可证第2版
+EasyAda项目遵循木兰公共许可证第2版
 
 # 联系我们
 - 钉钉群：66725014685
