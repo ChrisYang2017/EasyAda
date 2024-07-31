@@ -47,9 +47,15 @@ void cap_irqc_dispatcher(capability_t *cap, unsigned long tag, unsigned long cpt
     (void)m1;
     (void)m2;
     (void)m3;
-    capability_t   *to = cnode_cptr_lookup(task_get_cnode(current()), cptr, sizeof(unsigned long) * 8U);
+    capability_t   *to;
     notification_t *ntfn;
     long            retcode;
+
+    to = cnode_cptr_lookup(task_get_cnode(current()), cptr, sizeof(unsigned long) * 8U);
+    if (to == NULL) {
+        task_set_retcode(current(), -EINVALID);
+        return;
+    }
 
     switch (msgtag_get_op(tag)) {
         case CAP_IRQ_OP_GET:
