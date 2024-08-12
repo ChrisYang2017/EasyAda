@@ -32,6 +32,12 @@
 #define NORMAL_PTP (0)
 #define BLOCK_PTP  (1)
 
+#define      TEMP_PTS 8
+page_table_t BOOTDATA boot_pt[TEMP_PTS] ALIGNED(CONFIG_PAGE_SIZE);
+int          boot_pts;
+int          boot_init_flag;
+
+
 static int map(page_table_t *pgtbl, uint64_t va, uint64_t pa, uint64_t len, uint64_t attr, uint8_t set_level);
 
 int verify_va_to_pa(page_table_t *pgtbl, uint64_t va, uint64_t t_pa)
@@ -443,6 +449,14 @@ static int set_pte_flags(pte_t *entry, uint64_t attr, uint8_t level)
     return 0;
 }
 
+static unsigned long boot_pt_alloc(void) {
+    assert(boot_pts < TEMP_PTS);
+    unsigned long rtn = (unsigned long)(boot_pt + boot_pts);
+    memset(boot_pt + boot_pts, 0, sizeof(page_table_t));
+    boot_pts++;
+    return rtn;
+}
+
 int get_next_ptp(page_table_t *cur_ptp, uint8_t level, uint64_t va, page_table_t **next_ptp, pte_t **pte, bool_t alloc)
 {
     uint32_t index = 0;
@@ -479,7 +493,11 @@ int get_next_ptp(page_table_t *cur_ptp, uint8_t level, uint64_t va, page_table_t
             uint64_t      new_ptp_paddr;
             pte_t         new_pte_val;
 
-            new_ptp = allocator_alloc_block(PAGE_SIZE);
+            if (boot_init_flag == 1) {
+                new_ptp = (page_table_t *)boot_pt_alloc();
+            } else {
+                new_ptp = allocator_alloc_block(PAGE_SIZE);
+            }
             assert(new_ptp != NULL);
             memset((void *)new_ptp, 0, PAGE_SIZE);
             new_ptp_paddr = allocator_pbase((uint64_t)new_ptp);
@@ -550,131 +568,35 @@ static inline int map(page_table_t *pgtbl, uint64_t va, uint64_t pa, uint64_t le
     return 0;
 }
 
-#define IS_VALID (1UL << 0)
-#define IS_TABLE (1UL << 1)
-#define IS_PAGE  IS_TABLE
-
-#define PTE_UXN            (0x1UL << 54)
-#define PTE_ACCESSED       (0x1UL << 10)
-#define PTE_INNER_SHARABLE (0x3UL << 8)
-
-#define PTE_NORMAL_MEMORY (0x2UL << 2)
-#define PTE_DEVICE_MEMORY (0x1UL << 2)
 
 page_table_t BOOTDATA boot_ttbr0_l0 ALIGNED(1 << 16);
-page_table_t BOOTDATA               boot_ttbr0_l1[PTP_ENTRIES] ALIGNED(1 << 16);
-page_table_t BOOTDATA               boot_ttbr0_l2[PTP_ENTRIES] ALIGNED(1 << 16);
-page_table_t BOOTDATA               boot_ttbr0_l3[PTP_ENTRIES] ALIGNED(1 << 16);
 
 void BOOTPHYSIC init_boot_pd(uint64_t _ksram, uint64_t _ksdev, uint64_t _boot_end)
 {
-    const region_t *pksram = (region_t *)(_ksram - CONFIG_KERNEL_VBASE + CONFIG_KERNEL_PBASE);
-    const region_t *pksdev = (region_t *)(_ksdev - CONFIG_KERNEL_VBASE + CONFIG_KERNEL_PBASE);
+    page_table_map(&boot_ttbr0_l0, CONFIG_KERNEL_PBASE, CONFIG_KERNEL_PBASE, 
+            align_to(_boot_end - CONFIG_KERNEL_VBASE, PMD_SIZE), 
+            map_mk_attr(MAP_PTL_PAGES, MAP_TYPE_RAM, MAP_AP_KRW_UNA,
+            MAP_FLAG_GLOBAL | MAP_FLAG_CACHEABLE | MAP_FLAG_SHAREABLE | MAP_FLAG_EXECUTABLE));
 
-    page_table_t *bootpd = (void *)&boot_ttbr0_l0;
-    uint64_t      pbase, count, vbase;
+    page_table_map(&boot_ttbr0_l0, CONFIG_KERNEL_PBASE, CONFIG_KERNEL_VBASE, CONFIG_KERNEL_SIZE,
+            map_mk_attr(MAP_PTL_PAGES, MAP_TYPE_RAM, MAP_AP_KRW_UNA,
+            MAP_FLAG_GLOBAL | MAP_FLAG_CACHEABLE | MAP_FLAG_SHAREABLE | MAP_FLAG_EXECUTABLE));
 
-    count = (_boot_end - CONFIG_KERNEL_VBASE + PMD_SIZE - 1) >> PMD_SHIFT;
-    pbase = CONFIG_KERNEL_PBASE;
-    vbase = pbase;
+    page_table_map(&boot_ttbr0_l0, DEVICE_PBASE_GIC, DEVICE_VBASE_GIC, DEVICE_SIZE_GIC,
+            map_mk_attr(MAP_PTL_PAGES, MAP_TYPE_DEVICE, MAP_AP_KRW_UNA, MAP_FLAG_SHAREABLE));
 
-    while (count > 0) {
-        if (0 == IS_PTE_INVALID(boot_ttbr0_l0.entry[GET_L0_INDEX(vbase)].pte)) {
-            assert(GET_ADDR(boot_ttbr0_l0.entry[GET_L0_INDEX(vbase)].pte) ==
-                   (uint64_t)(&boot_ttbr0_l1[GET_L0_INDEX(vbase)]));
-        }
+    page_table_map(&boot_ttbr0_l0, DEVICE_PBASE_UART, DEVICE_VBASE_UART, DEVICE_SIZE_UART,
+            map_mk_attr(MAP_PTL_PAGES, MAP_TYPE_DEVICE, MAP_AP_KRW_UNA, MAP_FLAG_SHAREABLE));
 
-        boot_ttbr0_l0.entry[GET_L0_INDEX(vbase)].pte = ((uint64_t)&boot_ttbr0_l1[GET_L0_INDEX(vbase)]) | IS_TABLE |
-                                                       IS_VALID;
-
-        if (0 == IS_PTE_INVALID(boot_ttbr0_l1[GET_L0_INDEX(vbase)].entry[GET_L1_INDEX(vbase)].pte)) {
-            assert(GET_ADDR(boot_ttbr0_l1[GET_L0_INDEX(vbase)].entry[GET_L1_INDEX(vbase)].pte) ==
-                   ((uint64_t)&boot_ttbr0_l2[GET_L1_INDEX(vbase)]));
-        }
-        boot_ttbr0_l1[GET_L0_INDEX(vbase)].entry[GET_L1_INDEX(vbase)].pte =
-            ((uint64_t)&boot_ttbr0_l2[GET_L1_INDEX(vbase)]) | IS_TABLE | IS_VALID;
-
-        assert(IS_PTE_INVALID(boot_ttbr0_l2[GET_L1_INDEX(vbase)].entry[GET_L2_INDEX(vbase)].pte));
-
-        boot_ttbr0_l2[GET_L1_INDEX(vbase)].entry[GET_L2_INDEX(vbase)].pte =
-            pbase | PTE_UXN | PTE_ACCESSED | PTE_INNER_SHARABLE | PTE_NORMAL_MEMORY | IS_VALID;
-
-        vbase += PMD_SIZE;
-        pbase += PMD_SIZE;
-        count--;
-    }
-
-    while (pksram->size != 0) {
-        vbase = pksram->vbase;
-        pbase = pksram->pbase;
-        count = pksram->size >> PMD_SHIFT;
-        while (count > 0) {
-            if (0 == IS_PTE_INVALID(boot_ttbr0_l0.entry[GET_L0_INDEX(vbase)].pte)) {
-                assert(GET_ADDR(boot_ttbr0_l0.entry[GET_L0_INDEX(vbase)].pte) ==
-                       (uint64_t)(&boot_ttbr0_l1[GET_L0_INDEX(vbase)]));
-            }
-            boot_ttbr0_l0.entry[GET_L0_INDEX(vbase)].pte = ((uint64_t)&boot_ttbr0_l1[GET_L0_INDEX(vbase)]) | IS_TABLE |
-                                                           IS_VALID;
-
-            if (0 == IS_PTE_INVALID(boot_ttbr0_l1[GET_L0_INDEX(vbase)].entry[GET_L1_INDEX(vbase)].pte)) {
-                assert(GET_ADDR(boot_ttbr0_l1[GET_L0_INDEX(vbase)].entry[GET_L1_INDEX(vbase)].pte) ==
-                       ((uint64_t)&boot_ttbr0_l2[GET_L1_INDEX(vbase)]));
-            }
-            boot_ttbr0_l1[GET_L0_INDEX(vbase)].entry[GET_L1_INDEX(vbase)].pte =
-                ((uint64_t)&boot_ttbr0_l2[GET_L1_INDEX(vbase)]) | IS_TABLE | IS_VALID;
-
-            assert(IS_PTE_INVALID(boot_ttbr0_l2[GET_L1_INDEX(vbase)].entry[GET_L2_INDEX(vbase)].pte));
-            boot_ttbr0_l2[GET_L1_INDEX(vbase)].entry[GET_L2_INDEX(vbase)].pte =
-                pbase | PTE_UXN | PTE_ACCESSED | PTE_INNER_SHARABLE | PTE_NORMAL_MEMORY | IS_VALID;
-
-            pbase += PMD_SIZE;
-            vbase += PMD_SIZE;
-            count--;
-        }
-        pksram++;
-    }
-
-    while (pksdev->size != 0) {
-        count = pksdev->size >> PAGE_SHIFT;
-        vbase = pksdev->vbase;
-        pbase = pksdev->pbase;
-        while (count > 0) {
-            if (0 == IS_PTE_INVALID(bootpd->entry[GET_L0_INDEX(vbase)].pte)) {
-                assert(GET_ADDR(bootpd->entry[GET_L0_INDEX(vbase)].pte) ==
-                       ((uint64_t)&boot_ttbr0_l1[GET_L0_INDEX(vbase)]));
-            }
-            bootpd->entry[GET_L0_INDEX(vbase)].pte = ((uint64_t)&boot_ttbr0_l1[GET_L0_INDEX(vbase)]) | IS_TABLE |
-                                                     IS_VALID;
-
-            if (0 == IS_PTE_INVALID(boot_ttbr0_l1[GET_L0_INDEX(vbase)].entry[GET_L1_INDEX(vbase)].pte)) {
-                assert(GET_ADDR(boot_ttbr0_l1[GET_L0_INDEX(vbase)].entry[GET_L1_INDEX(vbase)].pte) ==
-                       ((uint64_t)&boot_ttbr0_l2[GET_L1_INDEX(vbase)]));
-            }
-            boot_ttbr0_l1[GET_L0_INDEX(vbase)].entry[GET_L1_INDEX(vbase)].pte =
-                ((uint64_t)&boot_ttbr0_l2[GET_L1_INDEX(vbase)]) | IS_TABLE | IS_VALID;
-
-            if (0 == IS_PTE_INVALID(boot_ttbr0_l2[GET_L1_INDEX(vbase)].entry[GET_L2_INDEX(vbase)].pte)) {
-                assert(GET_ADDR(boot_ttbr0_l2[GET_L1_INDEX(vbase)].entry[GET_L2_INDEX(vbase)].pte) ==
-                       ((uint64_t)&boot_ttbr0_l3[GET_L2_INDEX(vbase)]));
-            }
-            boot_ttbr0_l2[GET_L1_INDEX(vbase)].entry[GET_L2_INDEX(vbase)].pte =
-                ((uint64_t)&boot_ttbr0_l3[GET_L2_INDEX(vbase)]) | IS_TABLE | IS_VALID;
-
-            assert(IS_PTE_INVALID(boot_ttbr0_l3[GET_L2_INDEX(vbase)].entry[GET_L3_INDEX(vbase)].pte));
-            boot_ttbr0_l3[GET_L2_INDEX(vbase)].entry[GET_L3_INDEX(vbase)].pte =
-                pbase | PTE_UXN | PTE_ACCESSED | PTE_INNER_SHARABLE | PTE_DEVICE_MEMORY | IS_TABLE | IS_VALID;
-            vbase += PAGE_SIZE;
-            pbase += PAGE_SIZE;
-            count--;
-        }
-        pksdev++;
-    }
 }
 
 void BOOTPHYSIC set_mmu(uint64_t _ksram, uint64_t _ksdev, uint64_t _boot_end)
 {
     if (0 == current_cpu()) {
+        boot_init_flag = 1;
+        boot_pts = 0;
         init_boot_pd(_ksram, _ksdev, _boot_end);
+        boot_init_flag = 0;
     }
     uint64_t tcr_el1 = 0;
     tcr_el1 |= (((unsigned long)(0x00)) << SCR_TCR_BIT_TG0 | ((unsigned long)(0x05ul)) << SCR_TCR_BIT_IPSlow |
