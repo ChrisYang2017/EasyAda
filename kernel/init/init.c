@@ -217,7 +217,15 @@ void init_kernel(void)
     timer_datas_init(current_cpu());
 
     pt_init();
-    (void)create_rootserver(initsect_v, initsect_f);
+
+    if (*(unsigned long *)CONFIG_ROOTSERVER_EXEC_ADDR == 0) {
+        dprintf("\n");
+        dprintf("##############################\n");
+        dprintf("Invalid rootserver address !!!\n");
+        dprintf("##############################\n\n");
+    } else {
+        (void)create_rootserver(initsect_v, initsect_f);
+    }
 
     dprintf("end init kernel!\n");
 
