@@ -210,6 +210,7 @@ void init_kernel(void)
 
     kernel_addrspace_init(initsect_v, initsect_f);
     rootserver_addrspace_init(initsect_v, initsect_f);
+    scr_invalidate_tlb_all_el1();
 
     irq_handler_init();
     schedule_init(create_idle_task());
