@@ -21,6 +21,7 @@
 #include <core/dprintf.h>
 #include <core/pbuddy.h>
 #include <uapi/errors.h>
+#include <generated/autoconf.h>
 
 static addrspace_t kspace;
 static addrspace_t rsspace;
@@ -77,6 +78,10 @@ void BOOTONLY prepare_addrspace(addrspace_t *as, const image_info_t *image, cons
         dprintf("map kernel ram section!\n");
         (void)region_map(as, ram,
                          map_mk_attr(MAP_LEVEL_EL1, MAP_TYPE_RAM, MAP_AP_KRW_UNA,
+// todo, this problem will be solved when address mapping is reconstructed
+#ifdef CONFIG_PLAT_QEMU_VIRT
+                                    MAP_FLAG_EXECUTABLE |
+#endif
                                      MAP_FLAG_SHAREABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL));
 
         dprintf("map kernel code section!\n");
@@ -152,7 +157,7 @@ void BOOTONLY kernel_addrspace_init(void)
     (void)region_map(&kspace, paksram,
                      map_mk_attr(MAP_LEVEL_EL1, MAP_TYPE_RAM, MAP_AP_KRW_UNA,
                                  MAP_FLAG_SHAREABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL));
-    prepare_addrspace(&kspace, &kernelinfo, paksram, NULL, 1);
+    //prepare_addrspace(&kspace, &kernelinfo, paksram, NULL, 1);
     prepare_addrspace(&kspace, &kernelinfo, ksram, ksdev, 1);
     page_table_active(kspace.pg, 1);
     (void)addrspace_get(&kspace);
