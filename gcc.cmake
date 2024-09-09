@@ -35,7 +35,7 @@ set(CMAKE_OBJCOPY ${CROSS_COMPILER_PREFIX}objcopy)
 
 
 add_compile_options(-fasm -ffreestanding -ffunction-sections -fdata-sections -Wno-unused-function)
-add_compile_options(-g)
+#add_compile_options(-g)
 
 add_link_options(-nostdlib)
 

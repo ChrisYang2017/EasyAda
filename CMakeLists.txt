@@ -27,6 +27,12 @@ if(
     set(CMAKE_TOOLCHAIN_FILE "${toolchain_file}.temp" CACHE PATH "")
 endif()
 
+if (NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Choose the type of build." FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release"
+        "MinSizeRel" "RelWithDebInfo")
+endif()
+
 project (easyAda)
 
 include(kernel/arch/${KernelArch}/config.cmake)
