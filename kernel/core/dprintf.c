@@ -10,7 +10,7 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#include <plat/uart.h>
+#include <hal/serial.h>
 #include <stdlib/assert.h>
 #include <core/dprintf.h>
 #include <core/spinlock.h>
@@ -186,7 +186,7 @@ int debug_printf(const char *fmt, ...)
     }
     print_prefix();
     while (--count > 0) {
-        uart_putchar(*cur);
+        serial_putchar(*cur);
         ++cur;
     }
     if (available_lock_flag != 0) {
@@ -205,10 +205,10 @@ void print_line(void)
 
 static void print_prefix(void)
 {
-    uart_putchar('[');
-    uart_putchar('K');
-    uart_putchar(']');
-    uart_putchar(' ');
+    serial_putchar('[');
+    serial_putchar('K');
+    serial_putchar(']');
+    serial_putchar(' ');
 }
 
 /* ------------------ARM64------------------- */

@@ -52,7 +52,7 @@ const unsigned long const_value = 100;
 volatile unsigned long volatile_value1;
 volatile unsigned long volatile_value = 100;
 
-extern void   uart_putchar(const char c);
+extern void   serial_putchar(const char c);
 void BOOTONLY relocate_data(void)
 {
     dprintf("k_ro_start:%x,k_ro_end;%x\n", &k_ro_start, &k_ro_end);

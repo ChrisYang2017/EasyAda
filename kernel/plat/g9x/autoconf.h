@@ -25,3 +25,4 @@
 #define CONFIG_GNU_CC                     1
 #define CONFIG_CPU_CORTEX_A55             1
 #define CONFIG_ARCH_ARM64                 1
+#define CONFIG_UART_G9X                   1

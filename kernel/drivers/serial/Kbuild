@@ -1,0 +1,4 @@
+obj-$(CONFIG_UART_BST) += uart_bst.o
+obj-$(CONFIG_UART_G9X) += uart_g9x.o
+obj-$(CONFIG_UART_PL011) += uart_pl011.o
+obj-$(CONFIG_UART_RPI4B_MINI) += uart_rpi4b_mini.o

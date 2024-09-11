@@ -10,4 +10,5 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#define CONFIG_PLAT_QEMU_VIRT
+#define CONFIG_PLAT_QEMU_VIRT   1
+#define CONFIG_UART_PL011       1

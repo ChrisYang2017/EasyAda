@@ -10,8 +10,8 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#ifndef __UART_H__
-#define __UART_H__
+#ifndef __UART_RPI4B_H__
+#define __UART_RPI4B_H__
 
 #include <plat/device.h>
 #include <stdlib/stdint.h>
@@ -32,7 +32,7 @@
 
 #define MU_LSR_TXIDLE BIT(6)
 
-void uart_init(unsigned int clk);
-char uart_getchar(void);
-void uart_putchar(const char c);
+void serial_init(unsigned int clk);
+char serial_getchar(void);
+void serial_putchar(const char c);
 #endif

@@ -10,3 +10,4 @@
  * See the Mulan PubL v2 for more details.
  */
 
+#define CONFIG_UART_RPI4B_MINI      1

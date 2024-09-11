@@ -11,7 +11,6 @@
  */
 
 #include <plat/config.h>
-#include <plat/uart.h>
 #include <arch/gic_v2.h>
 #include <arch/idle.h>
 #include <arch/pagetable.h>

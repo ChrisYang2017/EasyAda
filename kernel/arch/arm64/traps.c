@@ -10,7 +10,7 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#include <plat/uart.h>
+#include <hal/serial.h>
 #include <arch/exception.h>
 #include <arch/regs.h>
 #include <core/dprintf.h>

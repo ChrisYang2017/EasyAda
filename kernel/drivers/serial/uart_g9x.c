@@ -10,14 +10,12 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#include <plat/uart.h>
+#include "uart_g9x.h"
 
-#define UART_REG(mmio, x) ((volatile uint32_t *)((mmio) + (x)))
-
-void uart_putchar(const char c)
+static DW_APB_UART_uart_TypeDef *uart1 = (DW_APB_UART_uart_TypeDef *)DEVICE_VBASE_UART;
+void                             serial_putchar(const char c)
 {
-    volatile void *mmio = (void *)DEVICE_VBASE_UART + 0x5040;
-    while (!(*UART_REG(mmio, MU_LSR) & MU_LSR_TXIDLE))
+    while (1 != ((uart1->LSR.THRE)))
         ;
-    *UART_REG(mmio, MU_IO) = (c & 0xff);
+    uart1->THR.THR8 = c;
 }

@@ -4,3 +4,4 @@ obj-y += caps/
 obj-y += arch/
 obj-y += plat/
 obj-y += tools/
+obj-y += drivers/

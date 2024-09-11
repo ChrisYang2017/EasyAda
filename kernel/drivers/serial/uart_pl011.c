@@ -10,14 +10,14 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#include <plat/uart.h>
+#include "uart_pl011.h"
 
 static volatile struct uart_regs_t *uart1 = (struct uart_regs_t *)DEVICE_VBASE_UART;
 
 #define FR_RXFE (1u << 4)
 #define FR_TXFF (1u << 5)
 
-void uart_putchar(const char c)
+void serial_putchar(const char c)
 {
     while (uart1->FR & FR_TXFF)
         ;
