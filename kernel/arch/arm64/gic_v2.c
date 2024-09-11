@@ -12,7 +12,7 @@
 
 #include <plat/device.h>
 #include <plat/irqn.h>
-#include <arch/driver/gic_v2.h>
+#include <arch/gic_v2.h>
 #include <stdlib/assert.h>
 #include <core/dprintf.h>
 #include <generated/autoconf.h>

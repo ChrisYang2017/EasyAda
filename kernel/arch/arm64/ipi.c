@@ -15,7 +15,7 @@
 #include <plat/irqn.h>
 #include <arch/utils.h>
 #include <arch/cortex-a55/cpu.h>
-#include <arch/driver/gic_v2.h>
+#include <arch/gic_v2.h>
 #include <core/schedule.h>
 #include <core/smp.h>
 #include <core/interrupt.h>

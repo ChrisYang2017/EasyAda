@@ -12,7 +12,7 @@
 
 #include <plat/irqn.h>
 #include <arch/timers.h>
-#include <arch/driver/gic_v2.h>
+#include <arch/gic_v2.h>
 #include <tools/macros.h>
 #include <core/dprintf.h>
 

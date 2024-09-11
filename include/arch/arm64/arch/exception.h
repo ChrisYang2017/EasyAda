@@ -14,7 +14,7 @@
 #define CORTEX_A55_EXCEPTION_H
 
 #include <arch/cpu.h>
-#include <arch/driver/gic_v2.h>
+#include <arch/gic_v2.h>
 
 static inline unsigned int exception_current_irq(void)
 {

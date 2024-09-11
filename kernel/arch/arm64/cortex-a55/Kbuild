@@ -1,2 +1,0 @@
-obj-y += cpu.o
-obj-y += timers.o

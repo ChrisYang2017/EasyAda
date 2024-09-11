@@ -12,7 +12,7 @@
 
 
 #include <arch/cpu.h>
-#include <arch/driver/gic_v2.h>
+#include <arch/gic_v2.h>
 #include <arch/scr.h>
 #include <core/dprintf.h>
 
