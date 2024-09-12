@@ -64,6 +64,12 @@ static inline device_t *find_dev(const char *name)
 #else
 #define DEVICE_VBASE_GIC DEVICE_PBASE_GIC
 #endif
-#define DEVICE_SIZE_GIC (64 * 1024)
+
+#define DEVICE_SIZE_GIC   (64 * 1024)
+#define DEVICE_SIZE_RES   (4 * 1024)
+#define DEVICE_SIZE_GICD  (4 * 1024)
+#define DEVICE_SIZE_GICC  (4 * 1024)
+#define DEVICE_VBASE_GICD (DEVICE_VBASE_GIC + DEVICE_SIZE_RES)
+#define DEVICE_VBASE_GICC (DEVICE_VBASE_GICD + DEVICE_SIZE_GICD)
 
 #endif
