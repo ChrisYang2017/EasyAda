@@ -15,7 +15,7 @@
 
 #include <plat/config.h>
 #include <arch/cpu.h>
-#include <arch/timers.h>
+#include <arch/generic_timers.h>
 #include <stdlib/assert.h>
 
 typedef struct ti__time {

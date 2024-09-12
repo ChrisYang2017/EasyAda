@@ -16,7 +16,7 @@
 #include <arch/idle.h>
 #include <arch/pagetable.h>
 #include <arch/scr.h>
-#include <arch/timers.h>
+#include <arch/generic_timers.h>
 #include <arch/cpsr.h>
 #include <arch/cpu.h>
 #include <stdlib/string.h>

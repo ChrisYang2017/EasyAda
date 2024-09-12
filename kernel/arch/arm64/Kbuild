@@ -15,4 +15,4 @@ obj-y += scr.o
 obj-y += tools.o
 obj-y += traps.o
 obj-y += cpu.o
-obj-y += timers.o
+obj-y += generic_timers.o

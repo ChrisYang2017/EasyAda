@@ -77,13 +77,13 @@ static inline uint64_t pt_get_left(void)
     return value / (timer_frequency / 1000000U);
 }
 uint32_t           pt_set_next(uint64_t us_time);
-extern void        gpt1_init(void);
+extern void        gpt_init(void);
 void               boottime_calculate(void);
 static inline void pt_init(void)
 {
     extern void irq_setup_handler(unsigned int irq, handler_t handler);
     extern void timer_handler(void);
     irq_setup_handler(IRQN_TIMER0, timer_handler);
-    gpt1_init();
+    gpt_init();
 }
 #endif
