@@ -8,10 +8,10 @@ endef
 var_list = SOURCE_DIR BINARY_DIR
 $(foreach var_name,$(var_list),$(eval $(call check_empty,$(var_name))))
 
-ifeq ($(CONFIG_DIR),)
+#ifeq ($(CONFIG_DIR),)
     CONFIG_DIR := $(SOURCE_DIR)
-endif
-export CONFIG_DIR
+#endif
+#export CONFIG_DIR
 
 include ${SOURCE_DIR}/scripts/config.mk
 
