@@ -14,37 +14,8 @@ cmake_minimum_required (VERSION 3.5)
 set (easyAda_VERSION_MAJOR 1)
 set (easyAda_VERSION_MINOR 0)
 
-include(config.cmake)
-
-set(toolchain_file "gcc.cmake")
-
-if(
-    ("${CMAKE_TOOLCHAIN_FILE}" STREQUAL "")
-    OR ("${CMAKE_TOOLCHAIN_FILE}" STREQUAL "${toolchain_file}.temp")
-)
-    if(DEFINED CACHE{CROSS_COMPILER_PREFIX})
-        set(cross_prefix $CACHE{CROSS_COMPILER_PREFIX})
-    endif()
-
-    if(NOT cross_prefix AND NOT "$ENV{CROSS_COMPILE}" STREQUAL "")
-        message("CROSS_COMPILE=$ENV{CROSS_COMPILE}")
-        set(cross_prefix "$ENV{CROSS_COMPILE}")
-    elseif(cross_prefix)
-        message("cross_prefix=${cross_prefix}")
-    endif()
-    configure_file(
-        "${CMAKE_CURRENT_LIST_DIR}/${toolchain_file}" "${toolchain_file}.temp" @ONLY
-    )
-
-    set(CMAKE_TOOLCHAIN_FILE "${toolchain_file}.temp" CACHE PATH "")
-endif()
-
-if (NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Choose the type of build." FORCE)
-    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release"
-        "MinSizeRel" "RelWithDebInfo")
-endif()
-
+include(cmake/config.cmake)
+generate_toolchainfile()
 project (easyAda)
 
 include(kernel/arch/${KernelArch}/config.cmake)
@@ -81,11 +52,10 @@ add_custom_target(linker_script ALL DEPENDS linker)
 
 
 set(target "kernel")
+set_property(SOURCE ${c_sources} ${asm_sources} PROPERTY LANGUAGE C)
 add_executable(${target}.elf ${c_sources} ${asm_sources})
 target_link_options(${target}.elf PRIVATE -Wl,-T linker.lds)
 add_dependencies(${target}.elf linker_script)
-
-set_property(SOURCE ${c_sources} ${asm_sources} PROPERTY LANGUAGE C)
 
 
 add_custom_command(

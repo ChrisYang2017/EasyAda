@@ -12,10 +12,10 @@
 
 cmake_minimum_required (VERSION 3.7.2)
 set(configure_string "")
-include(helpers.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/helpers.cmake)
 set(KernelPlatformFind OFF)
 
-file(GLOB result ${CMAKE_CURRENT_LIST_DIR}/kernel/plat/*/config.cmake)
+file(GLOB result ${CMAKE_CURRENT_SOURCE_DIR}/kernel/plat/*/config.cmake)
 list(SORT result)
 foreach(file ${result})
     include("${file}")
@@ -39,4 +39,4 @@ config_option(TESTVIRT TESTE "SMP supported" DEFAULT ON DEPENDS  PlatformQEMUVir
 config_string(TESTRPB4B TESTSTR "test" DEFAULT "test rpi4b" DEPENDS  PlatformRPI4B)
 
 
-write_autoconfig("${CMAKE_CURRENT_LIST_DIR}/include/generated/autoconf.h"  "${configure_string}")
+write_autoconfig("${CMAKE_CURRENT_SOURCE_DIR}/include/generated/autoconf.h"  "${configure_string}")

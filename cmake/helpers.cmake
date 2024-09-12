@@ -217,3 +217,32 @@ function(add_sources)
 
 endfunction(add_sources)
 
+function(generate_toolchainfile)
+    set(toolchain_file "gcc.cmake")
+    if(
+            ("${CMAKE_TOOLCHAIN_FILE}" STREQUAL "")
+            OR ("${CMAKE_TOOLCHAIN_FILE}" STREQUAL "${toolchain_file}.temp")
+        )
+        if(DEFINED CACHE{CROSS_COMPILER_PREFIX})
+            set(cross_prefix $CACHE{CROSS_COMPILER_PREFIX})
+        endif()
+
+        if(NOT cross_prefix AND NOT "$ENV{CROSS_COMPILE}" STREQUAL "")
+            message("CROSS_COMPILE=$ENV{CROSS_COMPILE}")
+            set(cross_prefix "$ENV{CROSS_COMPILE}")
+        elseif(cross_prefix)
+            message("cross_prefix=${cross_prefix}")
+        endif()
+        configure_file(
+            "${CMAKE_CURRENT_LIST_DIR}/cmake/${toolchain_file}" "${toolchain_file}.temp" @ONLY
+        )
+
+        set(CMAKE_TOOLCHAIN_FILE "${toolchain_file}.temp" CACHE PATH "")
+    endif()
+
+    if (NOT CMAKE_BUILD_TYPE)
+        set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Choose the type of build." FORCE)
+        set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release"
+            "MinSizeRel" "RelWithDebInfo")
+    endif()
+endfunction(generate_toolchainfile)
