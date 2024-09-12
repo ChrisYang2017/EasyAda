@@ -46,7 +46,7 @@ clean:
 .PHONY : distclean
 distclean: clean
 
-$(BINARY_DIR)/kernel_linker.lds: $(SOURCE_DIR)/kernel/plat/${PLAT}/kernel_linker.lds
+$(BINARY_DIR)/kernel_linker.lds: $(SOURCE_DIR)/kernel_linker.lds
 	$(Q)echo " CPP     $@"
 	${Q}${CC} -E -x c -P -Wp,-MD,$(BINARY_DIR)/kernel_linker.lds.dep,-MT,'kernel_linker.lds' ${INCLUDES} -o $@ $<
 
