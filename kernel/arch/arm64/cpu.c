@@ -12,7 +12,7 @@
 
 
 #include <arch/cpu.h>
-#include <arch/gic_v2.h>
+#include <hal/interrupt.h>
 #include <arch/scr.h>
 #include <core/dprintf.h>
 
@@ -45,7 +45,7 @@ void set_vectors()
 void cpu_init(void)
 {
     scr_enable_cpu_cache();
-    gicc_init();
+    interrupt_init_local_controller();
     scr_dump_info();
 
     set_vectors();

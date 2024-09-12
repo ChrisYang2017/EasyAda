@@ -13,6 +13,7 @@
 #include <plat/device.h>
 #include <plat/irqn.h>
 #include <arch/gic_v2.h>
+#include <arch/cpu.h>
 #include <stdlib/assert.h>
 #include <core/dprintf.h>
 #include <generated/autoconf.h>
@@ -1047,4 +1048,39 @@ void arm_gic_end_of_interrupt(uint32_t cpu, uint32_t id)
         val = id;
     }
     gicc_write_EOIR(g_gicc_base, val);
+}
+
+void interrupt_init_controller(void)
+{
+    gicd_init();
+}
+
+void interrupt_init_local_controller(void)
+{
+    gicc_init();
+}
+
+void interrupt_sgi_trigger(unsigned int id, int security, unsigned int filter, unsigned char cpulist)
+{
+    gic_sgi_trigger(id, security, filter, cpulist);
+}
+
+uint32_t interrupt_acknowledge(void)
+{                                                                                                 return arm_gic_acknowledge_interrupt();
+}
+
+void interrupt_irq_enable(uint32_t irqn)
+{
+    gicv2_int_enable(irqn);
+}
+
+void interrupt_irq_disable(uint32_t irqn)
+{
+    gicv2_int_disable(irqn);
+}
+
+void interrupt_irq_finish(unsigned int irqn)
+{
+    unsigned int cpu = current_cpu();
+    arm_gic_end_of_interrupt(cpu, irqn);
 }

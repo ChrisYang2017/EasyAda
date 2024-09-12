@@ -14,28 +14,26 @@
 #define CORTEX_A55_EXCEPTION_H
 
 #include <arch/cpu.h>
-#include <arch/gic_v2.h>
+#include <hal/interrupt.h>
 
 static inline unsigned int exception_current_irq(void)
 {
-    return arm_gic_acknowledge_interrupt();
+    return interrupt_acknowledge();
 }
 
 static inline void exception_disable_irq(unsigned int irq)
 {
-    gicv2_int_disable(irq);
+    interrupt_irq_disable(irq);
 }
 
 static inline void exception_enable_irq(unsigned int irq)
 {
-    gicv2_int_enable(irq);
+    interrupt_irq_enable(irq);
 }
 
 static inline void exception_finish(unsigned int irq)
 {
-    unsigned int cpu = current_cpu();
-
-    arm_gic_end_of_interrupt(cpu, irq);
+    interrupt_irq_finish(irq);
 }
 
 #endif
