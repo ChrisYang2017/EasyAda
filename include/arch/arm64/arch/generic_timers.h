@@ -14,7 +14,6 @@
 #define CORTEX_A55_TIMERS_H
 
 #include <plat/device.h>
-#include <plat/irqn.h>
 #include <arch/utils.h>
 #include <stdlib/stdint.h>
 #include <core/handler.h>

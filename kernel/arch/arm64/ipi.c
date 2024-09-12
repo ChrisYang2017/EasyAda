@@ -12,7 +12,6 @@
 
 #ifdef CONFIG_ENABLE_SMP
 #include <plat/config.h>
-#include <plat/irqn.h>
 #include <arch/utils.h>
 #include <arch/cortex-a55/cpu.h>
 #include <hal/interrupt.h>

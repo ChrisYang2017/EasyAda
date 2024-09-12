@@ -11,7 +11,6 @@
  */
 
 #include <plat/device.h>
-#include <plat/irqn.h>
 #include <arch/gic_v2.h>
 #include <arch/cpu.h>
 #include <stdlib/assert.h>
@@ -795,8 +794,6 @@ void gicv2_secure_ppi_sgi_setup(unsigned long gicd_base, unsigned int num_ints, 
 #define ARM_IRQ_SEC_TMU       166u
 
 #define PLATFORM_G1S_PROPS(grp)                                                                  \
-    INTR_PROP_DESC(IRQN_TIMER0, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE),               \
-        INTR_PROP_DESC(IRQN_UART13, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE),           \
         INTR_PROP_DESC(ARM_IRQ_SEC_TMU_CH0_2, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE), \
         INTR_PROP_DESC(ARM_IRQ_SEC_TMU, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE),       \
         INTR_PROP_DESC(ARM_IRQ_SEC_TMU_O, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE)

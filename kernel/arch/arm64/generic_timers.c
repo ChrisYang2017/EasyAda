@@ -10,7 +10,6 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#include <plat/irqn.h>
 #include <arch/generic_timers.h>
 #include <tools/macros.h>
 #include <core/dprintf.h>

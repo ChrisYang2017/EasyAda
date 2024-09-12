@@ -69,4 +69,7 @@ static inline device_t *find_dev(const char *name)
 #define DEVICE_VBASE_GICD (DEVICE_VBASE_GIC + DEVICE_SIZE_RES)
 #define DEVICE_VBASE_GICC (DEVICE_VBASE_GICD + DEVICE_SIZE_GICD)
 
+#define IRQN_TIMER0 30
+#define IRQN_UART 33
+
 #endif
