@@ -33,11 +33,19 @@ config_choice(
 )
 
 config_choice(KernelPlatform PLAT "Select the platform" ${kernel_platforms})
-
 config_option(kernelSMP SMP "SMP supported" DEFAULT ON)
-config_option(TESTVIRT TESTE "Test Virt" DEFAULT ON DEPENDS  PlatformQEMUVirt)
-config_option(TESTRPI4B TESTE "Test rqi4" DEFAULT ON DEPENDS  PlatformRPI4B)
-config_string(TESTRPB4B TESTSTR "test" DEFAULT "test rpi4b" DEPENDS  PlatformRPI4B)
+#config_string(NumberCPUs NR_CPUS "cpu number" DEFAULT "4" DEPENDS kernelSMP UNQUOTE)
+#config_string(DefaultPriority DEFAULT_PRIORITY "default priority" DEFAULT "10" UNQUOTE)
+#config_string(KernelStackPages STACK_PAGES "kernel stack pages" DEFAULT "2" UNQUOTE)
+#config_string(RootServerStackPages ROOTSERVER_STACK_PAGES "rootserver stack pages" DEFAULT "8" UNQUOTE)
+#config_string(IrqCount IRQ_COUNT "irq count" DEFAULT "287" UNQUOTE)
+#config_string(MaxPriority MAX_PRIORITY "MAX_PRIORITY" DEFAULT "64" UNQUOTE)
+
+
+# just for test
+config_option(TESTVIRT TESTE "Test qemu_virt" DEFAULT ON DEPENDS  PlatformQEMUVirt)
+config_option(TESTRPI4B_O TESTE "Test rpi4 opt" DEFAULT ON DEPENDS  PlatformRPI4B)
+config_string(TESTRPI4B_R TESTSTR "Test rpi4b str" DEFAULT "test rpi4b" DEPENDS  PlatformRPI4B)
 
 
 write_autoconfig("${CMAKE_CURRENT_SOURCE_DIR}/include/generated/autoconf.h"  "${configure_string}")
