@@ -35,7 +35,8 @@ config_choice(
 config_choice(KernelPlatform PLAT "Select the platform" ${kernel_platforms})
 
 config_option(kernelSMP SMP "SMP supported" DEFAULT ON)
-config_option(TESTVIRT TESTE "SMP supported" DEFAULT ON DEPENDS  PlatformQEMUVirt)
+config_option(TESTVIRT TESTE "Test Virt" DEFAULT ON DEPENDS  PlatformQEMUVirt)
+config_option(TESTRPI4B TESTE "Test rqi4" DEFAULT ON DEPENDS  PlatformRPI4B)
 config_string(TESTRPB4B TESTSTR "test" DEFAULT "test rpi4b" DEPENDS  PlatformRPI4B)
 
 

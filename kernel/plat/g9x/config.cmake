@@ -15,9 +15,9 @@ cmake_minimum_required(VERSION 3.7.2)
 declare_platform(g9x PlatformG9X PLAT_G9X KernelArchARM)
 
 if(PlatformG9X)
-    set(UART_G9X ON)
-    set(ArmCortexA53 ON)
-
+    config_set(UartG9x UART_G9X ON)
+    config_set(ArmCortexA55 ARCH_CORTEXA55 ON)
+    config_set(DriverGicV2 DRIVER_GIC_V2 ON)
 endif()
 
 add_sources(

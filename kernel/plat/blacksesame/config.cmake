@@ -15,8 +15,9 @@ cmake_minimum_required(VERSION 3.7.2)
 declare_platform(blacksesame PlatformBSTA1000 PLAT_BST_A1000 KernelArchARM)
 
 if(PlatformBSTA1000)
-    set(UART_BSTA1000 ON)
-    set(ArmCortexA53 ON)
+    config_set(UartBsta1000 UART_BSTA1000 ON)
+    config_set(ArmCortexA55 ARCH_CORTEXA55 ON)
+    config_set(DriverGicV2 DRIVER_GIC_V2 ON)
 
 endif()
 

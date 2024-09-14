@@ -15,9 +15,9 @@ cmake_minimum_required(VERSION 3.7.2)
 declare_platform(qemu_virt PlatformQEMUVirt PLAT_QEMU_VIRT KernelArchARM)
 
 if(PlatformQEMUVirt)
-    set(UART_PL011 ON)
-    set(ArmCortexA53 ON)
-
+    config_set(UartPl011 UART_PL011 ON)
+    config_set(ArmCortexA53 ARCH_CORTEXA55 ON)
+    config_set(DriverGicV2 DRIVER_GIC_V2 ON)
 endif()
 
 add_sources(

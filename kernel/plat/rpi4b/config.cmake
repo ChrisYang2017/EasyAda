@@ -15,9 +15,9 @@ cmake_minimum_required(VERSION 3.7.2)
 declare_platform(rpi4b PlatformRPI4B PLAT_RPI4B KernelArchARM)
 
 if(PlatformRPI4B)
-    set(KernelArmCortexA57 ON)
-    set(ArmCortexA53 ON)
-    set(UART_RPI4B ON)
+    config_set(UartRpi4b UART_RPI4B ON)
+    config_set(ArmCortexA72 ARCH_CORTEXA72 ON)
+    config_set(DriverGicV2 DRIVER_GIC_V2 ON)
 endif()
 
 add_sources(
