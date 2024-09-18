@@ -19,7 +19,7 @@ platform_defconfigs := $(foreach var,$(platforms),plat_$(var)_defconfig)
 $(platform_defconfigs) :
 	${Q}cp -v $(patsubst plat_%_defconfig,$(SOURCE_DIR)/kernel/plat/%/defconfig,$@) $(CONFIG_DIR)/.config
 	${Q}mkdir -p $(CONFIG_DIR)/include/generated
-	${Q}cp -v $(patsubst plat_%_defconfig,$(SOURCE_DIR)/kernel/plat/%/autoconf.h,$@) $(CONFIG_DIR)/include/generated/autoconf.h
+	${Q}cp -v $(patsubst plat_%_defconfig,$(SOURCE_DIR)/include/plat/%/plat/autoconf.h,$@) $(CONFIG_DIR)/include/generated/autoconf.h
 
 .PHONY: defconfig
 defconfig:

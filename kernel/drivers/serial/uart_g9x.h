@@ -10,8 +10,8 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#ifndef __UART_H__
-#define __UART_H__
+#ifndef __UART_G9X_H__
+#define __UART_G9X_H__
 
 #include <plat/device.h>
 #include <stdlib/stdint.h>
@@ -484,7 +484,7 @@ typedef struct {
     __IO CTR_Type     CTR;
 } DW_APB_UART_uart_TypeDef;
 
-void uart_init(unsigned int clk);
-char uart_getchar(void);
-void uart_putchar(const char c);
+void serial_init(unsigned int clk);
+char serial_getchar(void);
+void serial_putchar(const char c);
 #endif

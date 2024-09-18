@@ -19,6 +19,7 @@ CONFIG_DRIVERS_GIC_V2=y
 # CONFIG_DRIVERS_GIC_V3 is not set
 CONFIG_FORWARD_SMC=y
 
+CONFIG_UART_G9X=y
 #
 # * * * * * * * up is pre configure.sh * * * * * * *
 #

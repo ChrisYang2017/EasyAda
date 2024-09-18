@@ -1,4 +1,4 @@
-#include <plat/uart.h>
+#include "uart_bst.h"
 
 #define UART_TX  0
 #define UART_RX  0
@@ -10,7 +10,7 @@
 
 #define UART_REG(mmio, x) ((volatile uint32_t *)((mmio) + (x)))
 
-void uart_putchar(const char c)
+void serial_putchar(const char c)
 {
     volatile unsigned int *mmio = (void *)DEVICE_VBASE_UART;
     *UART_REG(mmio, UART_TX)    = (c & 0xff);

@@ -11,12 +11,12 @@
  */
 
 #include <plat/config.h>
-#include <plat/uart.h>
-#include <arch/driver/gic_v2.h>
+#include <core/interrupt.h>
+#include <hal/interrupt.h>
 #include <arch/idle.h>
 #include <arch/pagetable.h>
 #include <arch/scr.h>
-#include <arch/timers.h>
+#include <arch/generic_timers.h>
 #include <arch/cpsr.h>
 #include <arch/cpu.h>
 #include <stdlib/string.h>
@@ -206,7 +206,7 @@ void BOOTONLY init_kernel(void)
 
     set_available_lock_flag(1);
     if (current_cpu() == 0) {
-        gicd_init();
+        interrupt_init_controller();
     }
 
     domain_init(CONFIG_START_DOMAIN);

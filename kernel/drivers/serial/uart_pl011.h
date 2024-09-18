@@ -1,5 +1,5 @@
-#ifndef __UART_H__
-#define __UART_H__
+#ifndef __UART_PL011_H__
+#define __UART_PL011_H__
 
 #include <plat/device.h>
 #include <stdlib/stdint.h>

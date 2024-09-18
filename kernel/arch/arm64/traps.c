@@ -10,18 +10,17 @@
  * See the Mulan PubL v2 for more details.
  */
 
-/*
- *
- * Automatically generated file; DO NOT EDIT.
- * Main Menu
- *
- */
-#define CONFIG_DRIVERS_GIC_V2             1
-#define CONFIG_PLAT_G9X                   1
-#define CONFIG_ARMV7A_TOOLCHAIN_GNU_EABIL 1
-#define CONFIG_ARMV8_A                    1
-#define CONFIG_FORWARD_SMC                1
-#define CONFIG_DEBUG_BUILD                1
-#define CONFIG_GNU_CC                     1
-#define CONFIG_CPU_CORTEX_A55             1
-#define CONFIG_ARCH_ARM64                 1
+#include <hal/serial.h>
+#include <arch/exception.h>
+#include <arch/regs.h>
+#include <core/dprintf.h>
+#include <core/interrupt.h>
+#include <core/schedule.h>
+
+void irq_traps_entry(context_t *context)
+{
+    unsigned int irq = exception_current_irq();
+
+    irq_handler_entry(irq);
+    context_restore_current();
+}

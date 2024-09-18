@@ -11,23 +11,11 @@
  */
 
 #include <plat/device.h>
-#include <plat/irqn.h>
-#include <arch/driver/gic_v2.h>
+#include <arch/gic_v2.h>
+#include <arch/cpu.h>
 #include <stdlib/assert.h>
 #include <core/dprintf.h>
 #include <generated/autoconf.h>
-
-#define DEVICE_SIZE_GIC   (64 * 1024)
-#define DEVICE_SIZE_RES   (4 * 1024)
-// todo, this code will be deleted in HAL
-#ifdef CONFIG_PLAT_QEMU_VIRT
-#define DEVICE_SIZE_GICD  (0x10000)
-#else
-#define DEVICE_SIZE_GICD  (4 * 1024)
-#endif
-#define DEVICE_SIZE_GICC  (4 * 1024)
-#define DEVICE_VBASE_GICD (DEVICE_VBASE_GIC + DEVICE_SIZE_RES)
-#define DEVICE_VBASE_GICC (DEVICE_VBASE_GICD + DEVICE_SIZE_GICD)
 
 #define ERROR_DEPRECATED 0
 
@@ -806,8 +794,6 @@ void gicv2_secure_ppi_sgi_setup(unsigned long gicd_base, unsigned int num_ints, 
 #define ARM_IRQ_SEC_TMU       166u
 
 #define PLATFORM_G1S_PROPS(grp)                                                                  \
-    INTR_PROP_DESC(IRQN_TIMER0, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE),               \
-        INTR_PROP_DESC(IRQN_UART13, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE),           \
         INTR_PROP_DESC(ARM_IRQ_SEC_TMU_CH0_2, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE), \
         INTR_PROP_DESC(ARM_IRQ_SEC_TMU, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE),       \
         INTR_PROP_DESC(ARM_IRQ_SEC_TMU_O, GIC_HIGHEST_SEC_PRIORITY, grp, GIC_INTR_CFG_EDGE)
@@ -1047,4 +1033,39 @@ void arm_gic_end_of_interrupt(uint32_t cpu, uint32_t id)
         val = id;
     }
     gicc_write_EOIR(g_gicc_base, val);
+}
+
+void interrupt_init_controller(void)
+{
+    gicd_init();
+}
+
+void interrupt_init_local_controller(void)
+{
+    gicc_init();
+}
+
+void interrupt_sgi_trigger(unsigned int id, int security, unsigned int filter, unsigned char cpulist)
+{
+    gic_sgi_trigger(id, security, filter, cpulist);
+}
+
+uint32_t interrupt_acknowledge(void)
+{                                                                                                 return arm_gic_acknowledge_interrupt();
+}
+
+void interrupt_irq_enable(uint32_t irqn)
+{
+    gicv2_int_enable(irqn);
+}
+
+void interrupt_irq_disable(uint32_t irqn)
+{
+    gicv2_int_disable(irqn);
+}
+
+void interrupt_irq_finish(unsigned int irqn)
+{
+    unsigned int cpu = current_cpu();
+    arm_gic_end_of_interrupt(cpu, irqn);
 }

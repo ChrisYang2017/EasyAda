@@ -10,4 +10,12 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#define CONFIG_PLAT_QEMU_VIRT
+#include "uart_g9x.h"
+
+static DW_APB_UART_uart_TypeDef *uart1 = (DW_APB_UART_uart_TypeDef *)DEVICE_VBASE_UART;
+void                             serial_putchar(const char c)
+{
+    while (1 != ((uart1->LSR.THRE)))
+        ;
+    uart1->THR.THR8 = c;
+}

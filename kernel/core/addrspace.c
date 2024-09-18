@@ -11,7 +11,6 @@
  */
 
 
-#include <plat/device.h>
 #include <arch/utils.h>
 #include <arch/scr.h>
 #include <stdlib/assert.h>

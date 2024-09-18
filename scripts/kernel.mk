@@ -8,10 +8,10 @@ endef
 var_list = SOURCE_DIR BINARY_DIR
 $(foreach var_name,$(var_list),$(eval $(call check_empty,$(var_name))))
 
-ifeq ($(CONFIG_DIR),)
+#ifeq ($(CONFIG_DIR),)
     CONFIG_DIR := $(SOURCE_DIR)
-endif
-export CONFIG_DIR
+#endif
+#export CONFIG_DIR
 
 include ${SOURCE_DIR}/scripts/config.mk
 
@@ -46,7 +46,7 @@ clean:
 .PHONY : distclean
 distclean: clean
 
-$(BINARY_DIR)/kernel_linker.lds: $(SOURCE_DIR)/kernel/plat/${PLAT}/kernel_linker.lds
+$(BINARY_DIR)/kernel_linker.lds: $(SOURCE_DIR)/kernel_linker.lds
 	$(Q)echo " CPP     $@"
 	${Q}${CC} -E -x c -P -Wp,-MD,$(BINARY_DIR)/kernel_linker.lds.dep,-MT,'kernel_linker.lds' ${INCLUDES} -o $@ $<
 
