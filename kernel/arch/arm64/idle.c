@@ -19,6 +19,6 @@
 void __attribute__((section(".idle"))) idle(void)
 {
     while (1) {
-        ;
+        __asm("wfi");
     }
 }

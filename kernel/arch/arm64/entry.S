@@ -19,6 +19,7 @@
 #define CONTROL_SA        3
 #define CONTROL_SA0       4
 #define CONTROL_I         12
+#define CONTROL_NTWI      16
 #define CONTROL_E0E       24
 #define CONTROL_EE        25
 
@@ -64,6 +65,12 @@ _start:
     add x2, x2, x3
     msr vbar_el1, x2
     bl arm64_elX_to_el1
+
+    mrs X0, SCTLR_EL1
+    ldr x1, = (1<<CONTROL_NTWI)
+    orr x0, x0, x1
+    isb
+    msr SCTLR_EL1, X0
 
 #ifdef MMU_ENABLE
     ldr x8, =MMU_MAIR_ATTR1 | MMU_MAIR_ATTR2 | MMU_MAIR_ATTR3
