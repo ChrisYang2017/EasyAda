@@ -14,14 +14,23 @@
 #define ALLOCATE_H
 
 #include <uapi/bootinfo.h>
+#include <uapi/ipcbuffer.h>
+#include <core/endpoint.h>
 
 #define DISABLE_BUDDY_PAGE_TABLE
+
+struct stack_ipcbuffer {
+    char        stack[CONFIG_STACK_SIZE];
+    ipcbuffer_t buf;
+    bootinfo_t  bi;
+    endpoint_t  faulthandler;
+} ALIGNED(CONFIG_STACK_SIZE);
 
 void          pagetable_test(void);
 unsigned long allocator_pbase(unsigned long vbase);
 unsigned long allocator_vbase(unsigned long pbase);
 
-void  allocator_init(uint64_t *initsect_v, uint64_t *initsect_f);
+void  allocator_init(void);
 void *allocator_alloc_block(unsigned int size);
 int   allocator_free_block(unsigned long begin);
 
@@ -32,6 +41,11 @@ int check_usram_region(void *begin, unsigned int size);
 int allocator_free(unsigned long begin, unsigned int size);
 
 void pagetable_alloctor_test(void);
+
+void       *get_rs_stack(void);
+bootinfo_t *get_rs_bootinfo(void);
+void       *get_rs_ipcbuffer(void);
+void       *get_rs_faulthandler(void);
 
 static inline int vaddr_in_region(unsigned long va, const region_t *r)
 {

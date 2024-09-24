@@ -52,15 +52,22 @@ void addrspace_recycle(addrspace_t *as)
     release_asid(as->asid);
 }
 
-static int BOOTONLY region_map(addrspace_t *as, const region_t *r, unsigned int attr)
+static int BOOTONLY region_map(addrspace_t *as, const region_t *r, unsigned int type,
+        unsigned int ap, unsigned int extra)
 {
     const region_t *cur = r;
     int             result;
+    int             cachable = (type == MAP_TYPE_RAM) ? MAP_FLAG_CACHEABLE : 0;
 
     for (; cur->size > 0; cur++) {
+        unsigned int attr = 0;
+
         if (cur->vbase == 0) {
             continue;
         }
+
+        attr = map_mk_attr(MAP_PTL_PAGES, type, ap, extra | cachable | MAP_FLAG_SHAREABLE);
+
         dprintf("region_map->va:%x -> pa:%x ,size:%d\n", cur->vbase, cur->pbase, cur->size);
         result = addrspace_map(as, cur->pbase, cur->vbase, cur->size, attr);
         assert(result == 0);
@@ -69,97 +76,68 @@ static int BOOTONLY region_map(addrspace_t *as, const region_t *r, unsigned int 
     return result;
 }
 
-void BOOTONLY prepare_addrspace(addrspace_t *as, const image_info_t *image, const region_t *ram, const region_t *dev,
-                                unsigned int iskernel_flag)
-{
-    int result;
-    if (iskernel_flag != 0U) {
-        dprintf("map kernel ram section!\n");
-        (void)region_map(as, ram,
-                         map_mk_attr(MAP_LEVEL_EL1, MAP_TYPE_RAM, MAP_AP_KRW_UNA,
-// todo, this problem will be solved when address mapping is reconstructed
-#ifdef CONFIG_PLAT_QEMU_VIRT
-                                    MAP_FLAG_EXECUTABLE |
-#endif
-                                     MAP_FLAG_SHAREABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL));
-
-        dprintf("map kernel code section!\n");
-        dprintf("region_map->va:%x -> pa:%x ,size:%d\n", image->code.vbase, image->code.pbase, image->code.size);
-        result =
-            addrspace_map(as, image->code.pbase, image->code.vbase, image->code.size,
-                          map_mk_attr(MAP_LEVEL_EL1, MAP_TYPE_RAM, MAP_AP_KRO_UNA,
-                                      MAP_FLAG_EXECUTABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL | MAP_FLAG_SHAREABLE));
-        assert(result == 0);
-        dprintf("map kernel rwdata section!\n");
-        dprintf("region_map->va:%x -> pa:%x ,size:%d\n", image->rwdata.vbase, image->rwdata.pbase, image->rwdata.size);
-        result = addrspace_map(as, image->rwdata.pbase, image->rwdata.vbase, image->rwdata.size,
-                               map_mk_attr(MAP_LEVEL_EL1, MAP_TYPE_RAM, MAP_AP_KRW_UNA,
-                                           MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL | MAP_FLAG_SHAREABLE));
-        assert(result == 0);
-        if (!dev) {
-            return;
+static void initsect_add(uint64_t *initsect_v, uint64_t *initsect_f, const region_t *r, unsigned int type) {
+    int i, j = 0, size;
+    for (i = 0; i < MAX_RAM_INFO; i++) {
+        if (initsect_v[i] != 0UL) {
+            continue;
         }
-        dprintf("map kernel dev section!\n");
-        (void)region_map(
-            as, dev, map_mk_attr(MAP_LEVEL_EL1, MAP_TYPE_DEVICE, MAP_AP_KRW_URW, MAP_FLAG_SHAREABLE | MAP_FLAG_GLOBAL));
-    } else {
-        dprintf("map rootserver ram section!\n");
-        (void)region_map(as, ram,
-                         map_mk_attr(MAP_LEVEL_EL0, MAP_TYPE_RAM, MAP_AP_KRW_URW,
-                                     MAP_FLAG_SHAREABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL));
 
-        dprintf("map rootserver rootserver_stack rodata_shared idle idle_stack section!\n");
-        dprintf("region_map->va:%x -> pa:%x ,size:%d\n", image->code.vbase, image->code.pbase, image->code.size);
-        result =
-            addrspace_map(as, image->code.pbase, image->code.vbase, image->code.size,
-                          map_mk_attr(MAP_LEVEL_EL0, MAP_TYPE_RAM, MAP_AP_KRW_URW,
-                                      MAP_FLAG_EXECUTABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL | MAP_FLAG_SHAREABLE));
-        assert(result == 0);
+        if (!r[j].size) {
+            break;
+        }
 
-        //todo
-        dprintf("map rootserver code section!\n");
-        dprintf("region_map->va:%x -> pa:%x ,size:%d\n", CONFIG_ROOTSERVER_ENTRY_ADDR, CONFIG_ROOTSERVER_LOAD_ADDR, CONFIG_RS_SIZE);
-        result =
-            addrspace_map(as, CONFIG_ROOTSERVER_LOAD_ADDR, CONFIG_ROOTSERVER_ENTRY_ADDR, CONFIG_RS_SIZE,
-                          map_mk_attr(MAP_LEVEL_EL0, MAP_TYPE_RAM, MAP_AP_KRW_URW,
-                                      MAP_FLAG_EXECUTABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL | MAP_FLAG_SHAREABLE));
-        assert(result == 0);
-
-        dprintf("map rootserver rwdata section!\n");
-        dprintf("region_map->va:%x -> pa:%x ,size:%d\n", image->rwdata.vbase, image->rwdata.pbase, image->rwdata.size);
-        result = addrspace_map(as, image->rwdata.pbase, image->rwdata.vbase, image->rwdata.size,
-                               map_mk_attr(MAP_LEVEL_EL0, MAP_TYPE_RAM, MAP_AP_KRW_URW,
-                                           MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL | MAP_FLAG_SHAREABLE));
-        assert(result == 0);
-
-        dprintf("map rootserver dev section!\n");
-        (void)region_map(
-            as, dev, map_mk_attr(MAP_LEVEL_EL0, MAP_TYPE_DEVICE, MAP_AP_KRW_URW, MAP_FLAG_SHAREABLE | MAP_FLAG_GLOBAL));
+        initsect_v[i] = r[j].vbase;
+        size        = r[j].size;
+        initsect_f[i] |= type;
+        initsect_f[i] <<= 8;
+        initsect_f[i] |= biol1(size);
+        initsect_f[i] <<= 32;
+        initsect_f[i] |= size;
+        j++;
     }
 }
 
-void BOOTONLY prepare_dmaram(addrspace_t *as, const region_t *ram)
-{
-    dprintf("map rootserver dev section!\n");
-    (void)region_map(as, ram,
-                     map_mk_attr(MAP_LEVEL_EL0, MAP_TYPE_DEVICE, MAP_AP_KRW_URW, MAP_FLAG_SHAREABLE | MAP_FLAG_GLOBAL));
-}
-
-void BOOTONLY kernel_addrspace_init(void)
+void BOOTONLY kernel_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f)
 {
     extern const region_t paksram[];
     extern const region_t ksram[];
     extern const region_t ksdev[];
+    extern unsigned char  k_ro_end, boot_start;
+    // The kernel is loaded at the start address of ksram[0]
+    const region_t ksro[] = {
+        {
+            .pbase = CONFIG_KERNEL_PBASE,
+            .vbase = CONFIG_KERNEL_VBASE,
+            .size = &k_ro_end - &boot_start
+        },
+        {.size = 0},
+    };
+
+    const region_t ksrw[] = {
+        {
+            .pbase = CONFIG_KERNEL_PBASE + ksro[0].size,
+            .vbase = CONFIG_KERNEL_VBASE + ksro[0].size,
+            .size = ksram[0].size - ksro[0].size
+        },
+        {.size = 0},
+    };
+
     dprintf("start init kernel_addrspace!\n");
     addrspace_init(&kspace);
     dprintf("map page ram section!\n");
-    (void)region_map(&kspace, paksram,
-                     map_mk_attr(MAP_LEVEL_EL1, MAP_TYPE_RAM, MAP_AP_KRW_UNA,
-                                 MAP_FLAG_SHAREABLE | MAP_FLAG_CACHEABLE | MAP_FLAG_GLOBAL));
-    //prepare_addrspace(&kspace, &kernelinfo, paksram, NULL, 1);
-    prepare_addrspace(&kspace, &kernelinfo, ksram, ksdev, 1);
+    (void)region_map(&kspace, ksro, MAP_TYPE_RAM, MAP_AP_KRO_UNA, MAP_FLAG_GLOBAL | MAP_FLAG_EXECUTABLE);
+    (void)region_map(&kspace, ksrw, MAP_TYPE_RAM, MAP_AP_KRW_UNA, MAP_FLAG_GLOBAL);
+
+    (void)region_map(&kspace, &ksram[1], MAP_TYPE_RAM, MAP_AP_KRW_UNA, MAP_FLAG_GLOBAL);
+
+    (void)region_map(&kspace, ksdev, MAP_TYPE_DEVICE, MAP_AP_KRW_UNA, MAP_FLAG_GLOBAL);
+    (void)region_map(&kspace, paksram, MAP_TYPE_RAM, MAP_AP_KRW_UNA, MAP_FLAG_GLOBAL);
+
     page_table_active(kspace.pg, 1);
     (void)addrspace_get(&kspace);
+
+    initsect_add(initsect_v, initsect_f, &ksram[1], FLAG_RAM_KERNEL);
 
 #ifdef DISABLE_BUDDY_PAGE_TABLE
     int           count = 0;
@@ -183,27 +161,65 @@ void BOOTONLY rootserver_addrspace_init(uint64_t *initsect_v, uint64_t *initsect
 {
     extern const region_t usram[];
     extern const region_t usdev[];
+    extern unsigned char rs_idlestack_start, rs_idlestack_end, rs_idle_start, rs_idle_end, boot_start;
+
+    unsigned int si_size = sizeof(struct stack_ipcbuffer);
+
     dprintf("start init rootsetver_addrspace!\n");
     addrspace_init(&rsspace);
-    prepare_addrspace(&rsspace, &rootserverinfo, usram, usdev, 0);
+
+    //TODO The memory segments should be mapped according to the rootserver sections information
+    const region_t usram_rs[] = {
+        {
+            .pbase = CONFIG_RS_PBASE,
+            .vbase = CONFIG_RS_VBASE,
+            .size = CONFIG_RS_SIZE - si_size
+        },
+        {.size = 0},
+    };
+
+    const region_t usram_rs_si[] = {
+        {
+            .pbase = CONFIG_RS_PBASE + CONFIG_RS_SIZE - si_size,
+            .vbase = CONFIG_RS_VBASE + CONFIG_RS_SIZE- si_size,
+            .size = si_size
+        },
+        {.size = 0},
+    };
+
+    const region_t usram_idle[] = {
+        {
+            .pbase = &rs_idle_start - &boot_start + CONFIG_KERNEL_PBASE,
+            .vbase = CONFIG_IDLE_EXEC_ADDR,
+            .size = &rs_idle_end - &rs_idle_start
+        },
+        {.size = 0},
+    };
+
+    const region_t usram_idlestack[] = {
+        {
+            .pbase = &rs_idlestack_start - &boot_start + CONFIG_KERNEL_PBASE,
+            .vbase = CONFIG_IDLESTACK_ADDR,
+            .size = &rs_idlestack_end - &rs_idlestack_start
+        },
+        {.size = 0},
+    };
+
+    (void)region_map(&rsspace, usram_idle, MAP_TYPE_RAM, MAP_AP_KRO_URO, MAP_FLAG_EXECUTABLE);
+    (void)region_map(&rsspace, usram_idlestack, MAP_TYPE_RAM, MAP_AP_KRW_URW, 0);
+
+    (void)region_map(&rsspace, usram_rs, MAP_TYPE_RAM, MAP_AP_KRW_URW, MAP_FLAG_EXECUTABLE);
+    (void)region_map(&rsspace, usram_rs_si, MAP_TYPE_RAM, MAP_AP_KRW_URW, 0);
+
+    (void)region_map(&rsspace, &usram[1], MAP_TYPE_RAM, MAP_AP_KRW_URW, 0);
+    (void)region_map(&rsspace, usdev, MAP_TYPE_DEVICE, MAP_AP_KRW_URW, 0);
+
     page_table_active(rsspace.pg, 0);
+
     (void)addrspace_get(&rsspace);
-    int i, j = 0, lbsize;
-    for (i = 0; i < MAX_RAM_INFO; i++) {
-        if (initsect_v[i] != 0UL) {
-            continue;
-        }
-        if (!usram[j].size) {
-            break;
-        }
-        initsect_v[i] = usram[j].vbase;
-        lbsize        = biol1(usram[j].size);
-        initsect_f[i] |= FLAG_RAM_USER;
-        initsect_f[i] <<= 8;
-        initsect_f[i] |= lbsize;
-        initsect_f[i] <<= 32;
-        j++;
-    }
+
+    initsect_add(initsect_v, initsect_f, &usram[1], FLAG_RAM_USER);
+
     dprintf("end init rootsetver_addrspace!\n");
 }
 

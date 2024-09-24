@@ -3,10 +3,10 @@ ENTRY(_start);
 OUTPUT_ARCH(aarch64);
 OUTPUT_FORMAT("elf64-littleaarch64");
 
+
 SECTIONS {
 
-    . = LINK_CONFIG_EXEC_ADDR;
-    k_ro_start = .;
+    . = LINK_CONFIG_KERNEL_VBASE;
     boot_start = .;
     boot_physic_start = .;
 
@@ -32,6 +32,7 @@ SECTIONS {
     }
     boot_end = .;
 
+    k_ro_start = .;
 #ifdef CONFIG_BUILT_IN_SM
     .sm.text :
     {
@@ -47,36 +48,47 @@ SECTIONS {
         *(.text);
         *(.text.*);
     }
+    . = ALIGN(CONFIG_PAGE_SIZE);
     k_text_end = .;
 
+
+    rs_idle_start = .;
+    .idle :
+    {
+        *.o(.idle)
+    }
     . = ALIGN(CONFIG_PAGE_SIZE);
+    rs_idle_end = .;
+
     k_ro_end = .;
 
-    . = ALIGN(CONFIG_PAGE_SIZE);
+
     k_rw_start = .;
-    k_rodata_start = .;
-    .rodata :
-    {
-        *(.rodata);
-        *(.rodata.*)
-    }
-    k_rodata_end = .;
-    . = ALIGN(CONFIG_PAGE_SIZE);
+
     k_data_start = .;
     .data :
     {
         *(.data);
         *(.data.*)
     }
+    . = ALIGN(CONFIG_PAGE_SIZE);
     k_data_end = .;
 
-    . = ALIGN(CONFIG_PAGE_SIZE);
     k_stack_start = .;
     .stack :
     {
         *(.stack);
     }
+    . = ALIGN(CONFIG_PAGE_SIZE);
     k_stack_end = .;
+
+    rs_idlestack_start = .;
+    .idle_stack :
+    {
+        *.o(.idle_stack)
+    }
+    rs_idlestack_end = .;
+
 
     bss_start = .;
     .bss :
@@ -85,47 +97,6 @@ SECTIONS {
         *(.bss.*)
     }
     bss_end = .;
-
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    k_shared_start = .;
-    .bss_shared :
-    {
-        *(.shared_bss);
-    }
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    k_shared_end = .;
-
-
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    rs_ro_start = .;
-
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    .idle_stack :
-    {
-        *.o(.idle_stack)
-    }
-
-    .idle :
-    {
-        *.o(.idle)
-    }
-
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    .rootserver_stack :
-    {
-        *.o(.rootserver_stack)
-    }
-
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    k_ro_shared_start = .;
-    .rodata_shared :
-    {
-        *.o(.shared_ro)
-    }
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    k_ro_shared_end = .;
-    rs_ro_end = .;
-    rs_ro_size = rs_ro_end - rs_ro_start;
 
     k_rw_end = .;
 

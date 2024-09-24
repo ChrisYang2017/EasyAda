@@ -27,7 +27,7 @@
 extern const region_t   ksram[];
 extern const region_t   paksram[];
 extern const region_t   usram[];
-unsigned int SHARED_BSS fragment;
+unsigned int fragment;
 
 spinlock_t pgtbl_bitmap_lock = SPINLOCK_INIT_UNLOCKED;
 
@@ -42,6 +42,8 @@ volatile static unsigned int allocator_free_pages;
 static int paksram_initd = 0;
 #define INIT_APACES 10
 static unsigned char initksram_apace[INIT_APACES][CONFIG_PAGE_SIZE] ALIGNED(CONFIG_PAGE_SIZE);
+
+static struct stack_ipcbuffer *__pinit_si;
 
 pbuddy_t *p__pbuddy = NULL;
 
@@ -217,18 +219,29 @@ static void BOOTONLY add_region(region_t *remain, uint64_t *initsect_v, uint64_t
     return;
 }
 
-void BOOTONLY allocator_init(uint64_t *initsect_v, uint64_t *initsect_f)
+void *get_rs_stack(void)
 {
-    fragment = 0;
+    return (void *)&__pinit_si->stack;
+}
 
-    unsigned int  lbsize = 0x2000000;
-    unsigned long start  = ksram->vbase + 0x2000000;
-    initsect_f[0] |= FLAG_RAM_KERNEL;
-    initsect_f[0] <<= 8;
-    initsect_f[0] |= biol1(lbsize);
-    initsect_f[0] <<= 32;
-    initsect_f[0] |= lbsize;
-    initsect_v[0] = start;
+bootinfo_t *get_rs_bootinfo(void)
+{
+    return (bootinfo_t *)&__pinit_si->bi;
+}
+
+void *get_rs_ipcbuffer(void)
+{
+    return (void *)&__pinit_si->buf;
+}
+
+void *get_rs_faulthandler(void)
+{
+    return (void *)&__pinit_si->faulthandler;
+}
+
+void BOOTONLY allocator_init()
+{
+    __pinit_si = (void *) CONFIG_RS_VBASE + CONFIG_RS_SIZE - sizeof(struct stack_ipcbuffer);
 
     allocator_all_pages  = CONFIG_PAGE_TABLE_RAM_SIZE >> CONFIG_PAGE_SHIFT;
     allocator_free_pages = CONFIG_PAGE_TABLE_RAM_SIZE >> CONFIG_PAGE_SHIFT;

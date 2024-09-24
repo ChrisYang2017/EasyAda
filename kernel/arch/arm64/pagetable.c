@@ -568,14 +568,14 @@ page_table_t BOOTDATA               boot_ttbr0_l3[PTP_ENTRIES] ALIGNED(1 << 16);
 
 void BOOTPHYSIC init_boot_pd(uint64_t _ksram, uint64_t _ksdev, uint64_t _boot_end)
 {
-    const region_t *pksram = (region_t *)(_ksram - CONFIG_EXEC_ADDR + CONFIG_LOAD_ADDR);
-    const region_t *pksdev = (region_t *)(_ksdev - CONFIG_EXEC_ADDR + CONFIG_LOAD_ADDR);
+    const region_t *pksram = (region_t *)(_ksram - CONFIG_KERNEL_VBASE + CONFIG_KERNEL_PBASE);
+    const region_t *pksdev = (region_t *)(_ksdev - CONFIG_KERNEL_VBASE + CONFIG_KERNEL_PBASE);
 
     page_table_t *bootpd = (void *)&boot_ttbr0_l0;
     uint64_t      pbase, count, vbase;
 
-    count = (_boot_end - CONFIG_EXEC_ADDR + PMD_SIZE - 1) >> PMD_SHIFT;
-    pbase = CONFIG_LOAD_ADDR;
+    count = (_boot_end - CONFIG_KERNEL_VBASE + PMD_SIZE - 1) >> PMD_SHIFT;
+    pbase = CONFIG_KERNEL_PBASE;
     vbase = pbase;
 
     while (count > 0) {

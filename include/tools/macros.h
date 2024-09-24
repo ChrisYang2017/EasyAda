@@ -81,9 +81,6 @@
 
 #define WEAK __attribute__((weak))
 
-#define SHARED_BSS __attribute__((section(".shared_bss")))
-#define SHARED_RO  __attribute__((section(".shared_ro")))
-
 #define ROUND_UP(x, n)   (((x) + (n)-1) & ~((n)-1))
 #define ROUND_DOWN(x, n) ((x) & ~((n)-1))
 
@@ -106,18 +103,6 @@ static inline unsigned long bitfield_set(unsigned long value, unsigned int begin
     value = bitfield_clean(value, begin, width);
     value |= bv << begin;
     return value;
-}
-
-static inline unsigned long tran_kernel_to_user(unsigned long kernel_addr)
-{
-    extern unsigned long rs_ro_start, k_rw_end;
-    assert(kernel_addr >= CONFIG_EXEC_ADDR && kernel_addr <= (unsigned long)&k_rw_end);
-    return kernel_addr - (unsigned long)(&rs_ro_start) + (unsigned long)CONFIG_ROOTSERVER_EXEC_ADDR;
-}
-
-static inline unsigned long tran_kernel_shared_bss_to_user(unsigned long kernel_addr)
-{
-    return kernel_addr - CONFIG_EXEC_ADDR + (unsigned long)CONFIG_ROOTSERVER_EXEC_ADDR;
 }
 
 static inline unsigned long LOG(unsigned long data)
