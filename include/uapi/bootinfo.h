@@ -46,7 +46,7 @@ typedef struct boot_info {
     unsigned int  freeindex;
     capability_t *cspace;
 
-    unsigned int *caps_size;
+    unsigned int caps_size[CAP_COUNT];
 
     struct {
         unsigned long long vbase;
