@@ -31,6 +31,8 @@
 #include <caps/cnode.h>
 #include <uapi/bootinfo.h>
 #include <uapi/ipcbuffer.h>
+#include <caps/capability.h>
+#include <core/mutex.h>
 
 cptr_t BOOTONLY init_cptr_make(unsigned long guard, unsigned int guard_len, unsigned int radix, unsigned int index)
 {
@@ -49,8 +51,6 @@ cptr_t BOOTONLY init_cptr_make(unsigned long guard, unsigned int guard_len, unsi
 }
 tcb_t *BOOTONLY create_idle_task(void)
 {
-    extern unsigned long idlestack;
-    extern unsigned long rs_ro_start;
     unsigned int         coreid = current_cpu();
 #ifdef CONFIG_KERNEL_MCS
     static char task_idle_sc[256 * CONFIG_SMP_CORES];
@@ -58,8 +58,7 @@ tcb_t *BOOTONLY create_idle_task(void)
 
     static tcb_t task_idle[CONFIG_SMP_CORES];
     tcb_t       *pidle = task_idle + coreid;
-    void        *pstack =
-        (char *)&idlestack + coreid * CONFIG_STACK_SIZE - (unsigned long)&rs_ro_start + CONFIG_ROOTSERVER_EXEC_ADDR;
+    void        *pstack = (void*)CONFIG_IDLESTACK_ADDR;
 
     task_init(pidle, TTYPE_USER);
     tcb_get(pidle);
@@ -90,26 +89,18 @@ tcb_t *BOOTONLY create_idle_task(void)
 
 tcb_t *BOOTONLY create_rootserver(uint64_t *initsect_v, uint64_t *initsect_f)
 {
-    extern unsigned long rs_ro_start;
-    static struct stack_ipcbuffer {
-        char        stack[CONFIG_STACK_SIZE];
-        ipcbuffer_t buf;
-        endpoint_t  faulthandler;
-    } ALIGNED(CONFIG_STACK_SIZE) rootserver_si __attribute__((section(".rootserver_stack")));
-    ;
 
 #ifdef CONFIG_KERNEL_MCS
     static char task_sc[256];
 #endif
 
-    void *pstack =
-        (void *)((unsigned long)rootserver_si.stack - (unsigned long)&rs_ro_start + CONFIG_ROOTSERVER_EXEC_ADDR);
-    void *ipcbuff       = pstack + CONFIG_STACK_SIZE;
-    void *fault_handler = ipcbuff + sizeof(ipcbuffer_t);
+    void *pstack = get_rs_stack();
+    void *ipcbuff       = get_rs_ipcbuffer();
+    void *fault_handler = get_rs_faulthandler();
 
     static tcb_t rootserver[1];
 
-    bootinfo_t *bi = (bootinfo_t *)ipcbuff;
+    bootinfo_t *bi = get_rs_bootinfo();
 
     bi->ipcbuffer    = bi;
     bi->ipcbufferlen = sizeof(ipcbuffer_t);
@@ -130,16 +121,16 @@ tcb_t *BOOTONLY create_rootserver(uint64_t *initsect_v, uint64_t *initsect_f)
         dprintf("bi->initsect[i].vbase = %x size = %x flag = %x \n", bi->initsect[i].vbase, bi->initsect[i].size,
                 bi->initsect[i].flag);
     }
-    const unsigned int *sizes = cap_get_capobj_size();
 
-    bi->caps_size = (void *)(tran_kernel_to_user((unsigned long)sizes));
+    memcpy(bi->caps_size, capobj_size, sizeof(bi->caps_size));
+
     dprintf("create bi addr: %x,ipcbuffer addr: %x\n", bi, bi->ipcbuffer);
 
     task_init(rootserver, TTYPE_USER);
     dprintf("bi->caps_size: %x \n", bi->caps_size);
     rootserver->timeslice.timeleft = rootserver->timeslice.timeslice;
     tcb_get(rootserver);
-    task_set_entry(rootserver, CONFIG_ROOTSERVER_ENTRY_ADDR);
+    task_set_entry(rootserver, CONFIG_ROOTSERVER_EXEC_ADDR);
     task_set_stack(rootserver, pstack, ipcbuff, CONFIG_STACK_SIZE);
     task_set_retcode(rootserver, (unsigned long)bi);
     task_set_state(rootserver, TASK_READY);
@@ -162,7 +153,6 @@ tcb_t *BOOTONLY create_rootserver(uint64_t *initsect_v, uint64_t *initsect_f)
     capability_t *k_cspace =
         (capability_t *)initial_cspace_init(rootserver, user_addrspace(), (endpoint_t *)fault_handler);
 
-    bi->cspace = (void *)(tran_kernel_shared_bss_to_user((unsigned long)k_cspace));
     cap_cnode_init(task_get_cnode(rootserver), k_cspace, bi->guardlen, bi->guard, bi->radix);
 
 #ifdef USE_ONE_STACK
@@ -216,9 +206,9 @@ void BOOTONLY init_kernel(void)
     (void)memset(initsect_v, 0, sizeof(uint64_t) * MAX_RAM_INFO);
     (void)memset(initsect_f, 0, sizeof(uint64_t) * MAX_RAM_INFO);
 
-    allocator_init(initsect_v, initsect_f);
+    allocator_init();
 
-    kernel_addrspace_init();
+    kernel_addrspace_init(initsect_v, initsect_f);
     rootserver_addrspace_init(initsect_v, initsect_f);
 
     irq_handler_init();

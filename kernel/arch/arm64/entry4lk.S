@@ -35,9 +35,9 @@ _start:
     isb
 
     ldr x0, =boot_start_time
-    ldr x2, = CONFIG_EXEC_ADDR
+    ldr x2, = CONFIG_KERNEL_VBASE
     sub x2, x0, x2
-    ldr x3, = CONFIG_LOAD_ADDR
+    ldr x3, = CONFIG_KERNEL_PBASE
     add x0, x2 , x3
     mrs x1, cntfrq_el0
     str x1, [x0]
@@ -50,17 +50,17 @@ _start:
 
     bl get_idle_stack_x0_to_x3
 
-    ldr x2, =CONFIG_EXEC_ADDR
+    ldr x2, =CONFIG_KERNEL_VBASE
     sub x2, x1, x2
-    ldr x3, =CONFIG_LOAD_ADDR
+    ldr x3, =CONFIG_KERNEL_PBASE
     add x1, x2 , x3
 
     mov sp, x1
 
     ldr x0, =vectors_entry
-    ldr x2, =CONFIG_EXEC_ADDR
+    ldr x2, =CONFIG_KERNEL_VBASE
     sub x2, x0, x2
-    ldr x3, =CONFIG_LOAD_ADDR
+    ldr x3, =CONFIG_KERNEL_PBASE
     add x2, x2, x3
     msr vbar_el1, x2
 

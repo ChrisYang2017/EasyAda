@@ -15,7 +15,8 @@
 #include <core/atomic.h>
 #include <core/spinlock.h>
 #include <core/dprintf.h>
-#include <core/allocate.h>
+
+extern int allocator_free(unsigned long begin, unsigned int size);
 
 typedef struct ob__object {
     atomic_t   refcount;

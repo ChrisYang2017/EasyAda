@@ -40,11 +40,11 @@ static inline device_t *find_dev(const char *name)
 #else
 #define DEVICE_VBASE_UART (CONFIG_KDEV_ADDR + 0)
 #endif
-#define DEVICE_SIZE_UART1 (64 * 1024)
+#define DEVICE_SIZE_UART (64 * 1024)
 
 #define DEVICE_PBASE_GIC 0x32000000
 #ifdef MMU_ENABLE
-#define DEVICE_VBASE_GIC (DEVICE_VBASE_UART + DEVICE_SIZE_UART1)
+#define DEVICE_VBASE_GIC (DEVICE_VBASE_UART + DEVICE_SIZE_UART)
 #else
 #define DEVICE_VBASE_GIC DEVICE_PBASE_GIC
 #endif

@@ -36,9 +36,9 @@
 #include <uapi/ipcbuffer.h>
 #include <uapi/ipcops.h>
 
-capability_t SHARED_BSS ALIGNED(1 << CAP_TYPE_BITS) initial_cspace[1 << CONFIG_INITIAL_CNODE_RADIX];
+capability_t ALIGNED(1 << CAP_TYPE_BITS) initial_cspace[1 << CONFIG_INITIAL_CNODE_RADIX];
 
-const unsigned int SHARED_RO capobj_size[] = {
+const unsigned int capobj_size[] = {
     [CAP_EMPTY]       = 0,
     [CAP_CNODE]       = sizeof(capability_t) * (1UL << CONFIG_THREAD_CNODE_RADIX),
     [CAP_NTFN]        = sizeof(notification_t),

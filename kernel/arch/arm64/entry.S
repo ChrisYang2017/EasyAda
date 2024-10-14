@@ -36,9 +36,9 @@ _start:
     isb
 
     ldr x0, =boot_start_time
-    ldr x2, = CONFIG_EXEC_ADDR
+    ldr x2, = CONFIG_KERNEL_VBASE
     sub x2, x0, x2
-    ldr x3, = CONFIG_LOAD_ADDR
+    ldr x3, = CONFIG_KERNEL_PBASE
     add x0, x2 , x3
     mrs x1, cntfrq_el0
     str x1, [x0]
@@ -51,17 +51,17 @@ _start:
 
     bl get_idle_stack_x0_to_x3
 
-    ldr x2, =CONFIG_EXEC_ADDR
+    ldr x2, =CONFIG_KERNEL_VBASE
     sub x2, x1, x2
-    ldr x3, =CONFIG_LOAD_ADDR
+    ldr x3, =CONFIG_KERNEL_PBASE
     add x1, x2 , x3
     msr sp_el1,x1
     mov sp, x1
 
     ldr x0, =vectors_entry
-    ldr x2, =CONFIG_EXEC_ADDR
+    ldr x2, =CONFIG_KERNEL_VBASE
     sub x2, x0, x2
-    ldr x3, =CONFIG_LOAD_ADDR
+    ldr x3, =CONFIG_KERNEL_PBASE
     add x2, x2, x3
     msr vbar_el1, x2
     bl arm64_elX_to_el1
@@ -104,20 +104,10 @@ mmu_enable:
     mov x0, #0b0000
     msr spsr_el1, x0
 
-    ldr x1, =idlestack
-    ldr x2, =CONFIG_STACK_SIZE
-    add x1, x1, x2
-    ldr x2, =rs_ro_start
-    sub x2, x1, x2
-    ldr x3, =CONFIG_ROOTSERVER_EXEC_ADDR
-    add x1, x2, x3
+    ldr x1, =CONFIG_IDLESTACK_ADDR
     msr sp_el0, x1
 
-    ldr x1, = idle
-    ldr x2, = rs_ro_start
-    sub x2, x1, x2
-    ldr x3, = CONFIG_ROOTSERVER_EXEC_ADDR
-    add x1, x2 , x3
+    ldr x1, =CONFIG_IDLE_EXEC_ADDR
     msr elr_el1, X1
 
     isb

@@ -18,6 +18,7 @@
 #include <core/object.h>
 #include <uapi/addrspace.h>
 #include <uapi/bootinfo.h>
+#include <core/allocate.h>
 
 typedef struct image_info {
     region_t code;
@@ -39,7 +40,7 @@ addrspace_t  *user_addrspace(void);
 void BOOTONLY prepare_addrspace(addrspace_t *as, const image_info_t *image, const region_t *ram, const region_t *dev,
                                 unsigned int iskernel_flag);
 void BOOTONLY prepare_dmaram(addrspace_t *as, const region_t *ram);
-void          kernel_addrspace_init(void);
+void          kernel_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f);
 void          rootserver_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f);
 
 void BOOTONLY kernel_addrspace_active(void);
