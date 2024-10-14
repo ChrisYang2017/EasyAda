@@ -404,7 +404,7 @@ int split_block_into_table(page_table_t *pgtbl, pte_t *cur_pte, uint64_t va, siz
     return 0;
 }
 
-void BOOTONLY page_table_active(page_table_t *pd, int iskernel)
+void page_table_active(page_table_t *pd, int iskernel)
 {
     page_table_switch_to(pd, iskernel);
 }
@@ -571,7 +571,7 @@ static inline int map(page_table_t *pgtbl, uint64_t va, uint64_t pa, uint64_t le
 
 page_table_t BOOTDATA boot_ttbr0_l0 ALIGNED(1 << 16);
 
-void BOOTPHYSIC init_boot_pd(uint64_t _ksram, uint64_t _ksdev, uint64_t _boot_end)
+void init_boot_pd(uint64_t _ksram, uint64_t _ksdev, uint64_t _boot_end)
 {
     page_table_map(&boot_ttbr0_l0, CONFIG_KERNEL_PBASE, CONFIG_KERNEL_PBASE, 
             align_to(_boot_end - CONFIG_KERNEL_VBASE, PMD_SIZE), 
@@ -590,7 +590,7 @@ void BOOTPHYSIC init_boot_pd(uint64_t _ksram, uint64_t _ksdev, uint64_t _boot_en
 
 }
 
-void BOOTPHYSIC set_mmu(uint64_t _ksram, uint64_t _ksdev, uint64_t _boot_end)
+void set_mmu(uint64_t _ksram, uint64_t _ksdev, uint64_t _boot_end)
 {
     if (0 == current_cpu()) {
         boot_init_flag = 1;

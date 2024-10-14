@@ -37,14 +37,14 @@ extern image_info_t rootserverinfo;
 void          addrspace_recycle(addrspace_t *as);
 addrspace_t  *kernel_addrspace(void);
 addrspace_t  *user_addrspace(void);
-void BOOTONLY prepare_addrspace(addrspace_t *as, const image_info_t *image, const region_t *ram, const region_t *dev,
+void prepare_addrspace(addrspace_t *as, const image_info_t *image, const region_t *ram, const region_t *dev,
                                 unsigned int iskernel_flag);
-void BOOTONLY prepare_dmaram(addrspace_t *as, const region_t *ram);
+void prepare_dmaram(addrspace_t *as, const region_t *ram);
 void          kernel_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f);
 void          rootserver_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f);
 
-void BOOTONLY kernel_addrspace_active(void);
-void BOOTONLY user_addrspace_active(void);
+void kernel_addrspace_active(void);
+void user_addrspace_active(void);
 
 void prepare_thread_addrspace(addrspace_t *des, addrspace_t *src);
 

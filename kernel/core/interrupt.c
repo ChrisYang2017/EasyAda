@@ -109,7 +109,7 @@ void irq_handler_entry(unsigned int irq)
     schedule();
 }
 
-void BOOTONLY irq_handler_init(void)
+void irq_handler_init(void)
 {
     unsigned int i;
     for (i = 0; i < CONFIG_IRQ_COUNT; i++) {
@@ -119,14 +119,14 @@ void BOOTONLY irq_handler_init(void)
     }
 }
 
-void BOOTONLY irq_setup_handler(unsigned int irq, handler_t handler)
+void irq_setup_handler(unsigned int irq, handler_t handler)
 {
     assert(irq < CONFIG_IRQ_COUNT);
     notification_set_private_data(&(irqtable[irq]), (unsigned long)handler);
     exception_enable_irq(irq);
 }
 
-void BOOTONLY irq_clean_handler(unsigned int irq)
+void irq_clean_handler(unsigned int irq)
 {
     assert(irq < CONFIG_IRQ_COUNT);
     mark_unlocked(irq);

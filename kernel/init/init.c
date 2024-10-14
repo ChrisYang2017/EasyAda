@@ -34,7 +34,7 @@
 #include <caps/capability.h>
 #include <core/mutex.h>
 
-cptr_t BOOTONLY init_cptr_make(unsigned long guard, unsigned int guard_len, unsigned int radix, unsigned int index)
+cptr_t init_cptr_make(unsigned long guard, unsigned int guard_len, unsigned int radix, unsigned int index)
 {
     cptr_t ret = guard;
 
@@ -49,7 +49,7 @@ cptr_t BOOTONLY init_cptr_make(unsigned long guard, unsigned int guard_len, unsi
 
     return ret;
 }
-tcb_t *BOOTONLY create_idle_task(void)
+tcb_t *create_idle_task(void)
 {
     unsigned int         coreid = current_cpu();
 #ifdef CONFIG_KERNEL_MCS
@@ -87,7 +87,7 @@ tcb_t *BOOTONLY create_idle_task(void)
     return pidle;
 }
 
-tcb_t *BOOTONLY create_rootserver(uint64_t *initsect_v, uint64_t *initsect_f)
+tcb_t *create_rootserver(uint64_t *initsect_v, uint64_t *initsect_f)
 {
 
 #ifdef CONFIG_KERNEL_MCS
@@ -187,7 +187,7 @@ void tlbi_test(void)
     }
 }
 
-void BOOTONLY init_kernel(void)
+void init_kernel(void)
 {
     dprintf("start init kernel!\n");
 

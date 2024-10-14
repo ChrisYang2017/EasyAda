@@ -52,7 +52,7 @@ void addrspace_recycle(addrspace_t *as)
     release_asid(as->asid);
 }
 
-static int BOOTONLY region_map(addrspace_t *as, const region_t *r, unsigned int type,
+static int region_map(addrspace_t *as, const region_t *r, unsigned int type,
         unsigned int ap, unsigned int extra)
 {
     const region_t *cur = r;
@@ -98,7 +98,7 @@ static void initsect_add(uint64_t *initsect_v, uint64_t *initsect_f, const regio
     }
 }
 
-void BOOTONLY kernel_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f)
+void kernel_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f)
 {
     extern const region_t paksram[];
     extern const region_t ksram[];
@@ -157,7 +157,7 @@ void BOOTONLY kernel_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f)
     dprintf("end init kernel_addrspace!\n");
 }
 
-void BOOTONLY rootserver_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f)
+void rootserver_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f)
 {
     extern const region_t usram[];
     extern const region_t usdev[];
@@ -223,13 +223,13 @@ void BOOTONLY rootserver_addrspace_init(uint64_t *initsect_v, uint64_t *initsect
     dprintf("end init rootsetver_addrspace!\n");
 }
 
-void BOOTONLY kernel_addrspace_active(void)
+void kernel_addrspace_active(void)
 {
     page_table_active(kspace.pg, 1);
     (void)addrspace_get(&kspace);
 }
 
-void BOOTONLY user_addrspace_active(void)
+void user_addrspace_active(void)
 {
     page_table_active(rsspace.pg, 0);
     (void)addrspace_get(&rsspace);

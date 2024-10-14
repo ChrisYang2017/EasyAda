@@ -81,6 +81,6 @@ typedef void (*cap_dispatcher_t)(capability_t *, unsigned long, unsigned long, u
 extern const cap_dispatcher_t       cap_dispatchers[];
 extern const unsigned int capobj_size[];
 
-capability_t *BOOTONLY initial_cspace_init(void *init, void *addrspace, void *faulthandler);
+capability_t * initial_cspace_init(void *init, void *addrspace, void *faulthandler);
 
 #endif

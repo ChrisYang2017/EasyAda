@@ -24,7 +24,7 @@
 
 uint32_t timer_frequency;
 uint64_t boot_start_time, boot_end_time;
-void BOOTONLY gpt_init(void)
+void gpt_init(void)
 {
     pt_enable_int();
     MRS_CNTFRQ_EL0(timer_frequency);

@@ -143,7 +143,7 @@ unsigned long allocator_vbase(unsigned long pbase)
 #endif
 }
 
-static void BOOTONLY shrink_region(region_t *curr, const region_t *reserved, int count)
+static void shrink_region(region_t *curr, const region_t *reserved, int count)
 {
     int rend;
     int bend;
@@ -172,7 +172,7 @@ static void BOOTONLY shrink_region(region_t *curr, const region_t *reserved, int
     }
 }
 
-static void BOOTONLY add_region(region_t *remain, uint64_t *initsect_v, uint64_t *initsect_f)
+static void add_region(region_t *remain, uint64_t *initsect_v, uint64_t *initsect_f)
 {
     region_t curr;
     int      seci = 0;
@@ -247,7 +247,7 @@ void *get_rs_faulthandler(void)
     return (void *)&__pinit_si->faulthandler;
 }
 
-void BOOTONLY allocator_init()
+void allocator_init()
 {
     __pinit_si = (void *) CONFIG_RS_VBASE + CONFIG_RS_SIZE - sizeof(struct stack_ipcbuffer);
 
