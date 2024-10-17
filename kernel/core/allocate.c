@@ -40,7 +40,7 @@ volatile static unsigned int allocator_all_pages;
 volatile static unsigned int allocator_free_pages;
 
 static int paksram_initd = 0;
-#define INIT_APACES 10
+#define INIT_APACES 30
 static unsigned char initksram_apace[INIT_APACES][CONFIG_PAGE_SIZE] ALIGNED(CONFIG_PAGE_SIZE);
 
 static struct stack_ipcbuffer *__pinit_si;
@@ -55,8 +55,12 @@ static inline unsigned int size_align(unsigned int size)
     return size;
 }
 
+extern int boot_init_flag;
 unsigned long allocator_pbase(unsigned long vbase)
 {
+    if (boot_init_flag == 1) {
+        return vbase;
+    }  
 #ifdef DISABLE_BUDDY_PAGE_TABLE
     if (vaddr_in_region(vbase, paksram) != 0) {
         return paksram->pbase + (vbase - paksram->vbase);
@@ -97,6 +101,10 @@ unsigned long allocator_pbase(unsigned long vbase)
 
 unsigned long allocator_vbase(unsigned long pbase)
 {
+    if (boot_init_flag == 1) {
+        return pbase;
+    }  
+
 #ifdef DISABLE_BUDDY_PAGE_TABLE
 
     if (paddr_in_region(pbase, ksram) != 0) {
@@ -135,7 +143,7 @@ unsigned long allocator_vbase(unsigned long pbase)
 #endif
 }
 
-static void BOOTONLY shrink_region(region_t *curr, const region_t *reserved, int count)
+static void shrink_region(region_t *curr, const region_t *reserved, int count)
 {
     int rend;
     int bend;
@@ -164,7 +172,7 @@ static void BOOTONLY shrink_region(region_t *curr, const region_t *reserved, int
     }
 }
 
-static void BOOTONLY add_region(region_t *remain, uint64_t *initsect_v, uint64_t *initsect_f)
+static void add_region(region_t *remain, uint64_t *initsect_v, uint64_t *initsect_f)
 {
     region_t curr;
     int      seci = 0;
@@ -239,7 +247,7 @@ void *get_rs_faulthandler(void)
     return (void *)&__pinit_si->faulthandler;
 }
 
-void BOOTONLY allocator_init()
+void allocator_init()
 {
     __pinit_si = (void *) CONFIG_RS_VBASE + CONFIG_RS_SIZE - sizeof(struct stack_ipcbuffer);
 

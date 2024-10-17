@@ -8,38 +8,16 @@ SECTIONS {
 
     . = LINK_CONFIG_KERNEL_VBASE;
     boot_start = .;
-    boot_physic_start = .;
 
-    .boot.physic :
+    .boot :
     {
         *(.entry);
     }
 
     . = ALIGN(CONFIG_PAGE_SIZE);
-    boot_physic_end = .;
-
-    .boot :
-    {
-        *(.boot.physic);
-        *(.boot);
-    }
-
-    . = ALIGN(CONFIG_PAGE_SIZE);
-    .boot.data :
-    {
-        *(.boot.data);
-
-    }
     boot_end = .;
 
     k_ro_start = .;
-#ifdef CONFIG_BUILT_IN_SM
-    .sm.text :
-    {
-        *(.vector.sm);
-        *(.text.sm);
-    }
-#endif
 
     k_text_start = .;
     .text :
@@ -50,7 +28,6 @@ SECTIONS {
     }
     . = ALIGN(CONFIG_PAGE_SIZE);
     k_text_end = .;
-
 
     rs_idle_start = .;
     .idle :

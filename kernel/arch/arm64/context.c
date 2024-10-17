@@ -80,11 +80,11 @@ void context_restore_current(void)
                  : "memory");
 }
 
-uint64_t *BOOTONLY current_context_sp(void)
+uint64_t *current_context_sp(void)
 {
     return &task_get_context(current())->regs[X30];
 }
-uint64_t *BOOTONLY current_context_elr(void)
+uint64_t *current_context_elr(void)
 {
     return &task_get_context(current())->elr;
 }

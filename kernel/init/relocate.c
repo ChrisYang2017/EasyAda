@@ -17,7 +17,6 @@
 #include <uapi/bootinfo.h>
 
 extern unsigned long k_ro_start, k_ro_end;
-extern unsigned long boot_physic_start, boot_physic_end;
 extern unsigned long boot_end;
 extern unsigned long k_text_start, k_text_end;
 extern unsigned long k_data_start, k_data_end;
@@ -36,13 +35,12 @@ void clean_bss(void)
     }
 }
 
-void BOOTONLY relocate_data(void)
+void relocate_data(void)
 {
     clean_bss();
     dprintf("clean_bss!\n");
 
     dprintf("k_ro_start:%x,k_ro_end;%x\n", &k_ro_start, &k_ro_end);
-    dprintf("boot_physic_start:%x,boot_physic_end;:%x\n", &boot_physic_start, &boot_physic_end);
     dprintf("boot_end;:%x\n", &boot_end);
     dprintf("k_text_start:%x,k_text_end;%x!\n", &k_text_start, &k_text_end);
     dprintf("k_data_start:%x,k_data_end:%x\n", &k_data_start, &k_data_end);

@@ -159,7 +159,7 @@ void cap_dispatcher(unsigned long cptr, unsigned long tag, unsigned long m0, uns
 #endif
 }
 
-capability_t *BOOTONLY initial_cspace_init(void *init, void *addrspace, void *faulthandler)
+capability_t *initial_cspace_init(void *init, void *addrspace, void *faulthandler)
 {
     capability_t *cspace;
     capability_t *cur;
@@ -197,7 +197,7 @@ capability_t *BOOTONLY initial_cspace_init(void *init, void *addrspace, void *fa
     return cspace;
 }
 
-static capability_t *BOOTONLY create_caps_for_region(const region_t *reg, capability_t *cur, unsigned int type)
+static capability_t *create_caps_for_region(const region_t *reg, capability_t *cur, unsigned int type)
 {
     while (reg->size != 0UL) {
         assert(cap_is_empty(cur) && cur != (initial_cspace + CONFIG_INITIAL_CNODE_COUNT));
