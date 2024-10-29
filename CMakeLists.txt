@@ -57,7 +57,7 @@ add_custom_target(linker_script ALL DEPENDS linker)
 set(target "kernel")
 set_property(SOURCE ${c_sources} ${asm_sources} PROPERTY LANGUAGE C)
 add_executable(${target}.elf ${c_sources} ${asm_sources})
-target_link_options(${target}.elf PRIVATE -Wl,-T linker.lds)
+target_link_options(${target}.elf PRIVATE -Wl,-T linker.lds -Wl,-Map ${target}.elf.map)
 add_dependencies(${target}.elf linker_script)
 
 
