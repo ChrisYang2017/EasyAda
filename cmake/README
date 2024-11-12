@@ -1,0 +1,18 @@
+
+cmake 构建步骤
+
+创建文件夹（代码根目录）
+mkdir builder
+
+指定交叉编译工具链路径
+export CROSS_COMPILE=/opt/cross-aarch64/bin/aarch64-none-elf-
+
+进入builder目录执行以下命令生成Makefile。 目前支持 blacksesame g9x qemu_virt rpi4b
+cmake .. -DKernelPlatform=qemu_virt
+
+编译代码, 可通过-j N 选项指定作业数
+make 
+
+修改配置
+ccmake .
+
