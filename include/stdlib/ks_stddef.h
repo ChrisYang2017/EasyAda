@@ -13,7 +13,6 @@
 #ifndef KS_STDDEF_H
 #define KS_STDDEF_H
 
-#include "../include/generated/autoconf.h"
 
 typedef char bool;
 typedef unsigned int size_t;

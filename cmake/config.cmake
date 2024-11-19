@@ -48,4 +48,5 @@ config_option(TESTRPI4B_O TESTE "Test rpi4 opt" DEFAULT ON DEPENDS  PlatformRPI4
 config_string(TESTRPI4B_R TESTSTR "Test rpi4b str" DEFAULT "test rpi4b" DEPENDS  PlatformRPI4B)
 
 
-write_autoconfig("${CMAKE_CURRENT_SOURCE_DIR}/include/generated/autoconf.h"  "${configure_string}")
+
+write_autoconfig("${CMAKE_CURRENT_SOURCE_DIR}/include/plat/${KernelPlatform}/plat/autoconf.h"  "${configure_string}")
