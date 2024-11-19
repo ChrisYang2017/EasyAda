@@ -12,7 +12,11 @@
 
 #include <hal/interrupt_ctrl.h>
 #include <plat/autoconf.h>
+#ifdef CONFIG_DRIVERS_GIC_V3
+#include <arch/gic_v3.h>
+#else
 #include <arch/gic_v2.h>
+#endif
 
 
 void interrupt_init_controller(void)
@@ -22,7 +26,11 @@ void interrupt_init_controller(void)
 
 void interrupt_init_local_controller(void)
 {
+#ifdef CONFIG_DRIVERS_GIC_V3
+    gic_cpu_init(DEVICE_VBASE_GICR);
+#else
     gic_cpu_init(DEVICE_VBASE_GICC);
+#endif
 }
 
 void interrupt_sgi_trigger(uint32_t id, int32_t security, uint32_t filter, uint8_t cpulist)

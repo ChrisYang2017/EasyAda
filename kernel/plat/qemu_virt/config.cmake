@@ -16,13 +16,20 @@ declare_platform(qemu_virt PlatformQEMUVirt PLAT_QEMU_VIRT KernelArchARM)
 
 if(PlatformQEMUVirt)
     config_set(UartPl011 UART_PL011 ON)
-    config_set(ArmCortexA53 ARCH_CORTEXA55 ON)
-    config_set(DriverGicV2 DRIVER_GIC_V2 ON)
+    config_set(ArmCortexA55 ARCH_CORTEXA55 ON)
+
+    config_choice(
+    DriverGic
+    DRIVER_GIC
+    "select the gic version"
+    "gicv2;DriverGicV2;DRIVERS_GIC_V2"
+    "gicv3;DriverGicV3;DRIVERS_GIC_V3"
+)
 endif()
 
 add_sources(
     DEP "PlatformQEMUVirt"
     CFILES 
         kernel/plat/qemu_virt/device.c
-        kernel/arch/arm64/gic_v2.c
 )
+

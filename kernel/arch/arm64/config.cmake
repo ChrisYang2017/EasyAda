@@ -36,3 +36,13 @@ add_sources(
         exception.S 
         smc.S 
 )
+
+add_sources(
+    DEP "DriverGicV2"
+    CFILES
+        kernel/arch/arm64/gic_v2.c
+)
+                                                                                                       add_sources(                                                                                               DEP "DriverGicV3"
+    CFILES
+        kernel/arch/arm64/gic_v3.c
+)
