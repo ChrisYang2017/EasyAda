@@ -14,7 +14,7 @@
 #include <plat/config.h>
 #include <arch/utils.h>
 #include <arch/cortex-a55/cpu.h>
-#include <hal/interrupt.h>
+#include <hal/interrupt_ctrl.h>
 #include <core/schedule.h>
 #include <core/smp.h>
 #include <core/interrupt.h>

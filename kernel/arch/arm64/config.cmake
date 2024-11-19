@@ -28,6 +28,7 @@ add_sources(
         pagetable.c
         traps.c
         scr.c 
+        interrupt_ctrl.c
     ASMFILES
         tools.S
         entry.S 

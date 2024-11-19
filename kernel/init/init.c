@@ -12,7 +12,7 @@
 
 #include <plat/config.h>
 #include <core/interrupt.h>
-#include <hal/interrupt.h>
+#include <hal/interrupt_ctrl.h>
 #include <arch/idle.h>
 #include <arch/pagetable.h>
 #include <arch/scr.h>
