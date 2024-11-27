@@ -14,7 +14,7 @@
 #define CORTEX_A55_EXCEPTION_H
 
 #include <arch/cpu.h>
-#include <hal/interrupt.h>
+#include <hal/interrupt_ctrl.h>
 
 static inline unsigned int exception_current_irq(void)
 {

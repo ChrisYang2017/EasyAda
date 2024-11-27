@@ -12,7 +12,7 @@
 
 
 #include <arch/cpu.h>
-#include <hal/interrupt.h>
+#include <hal/interrupt_ctrl.h>
 #include <arch/scr.h>
 #include <core/dprintf.h>
 

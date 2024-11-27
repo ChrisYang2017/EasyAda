@@ -9,10 +9,10 @@
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PubL v2 for more details.
  */
-
 #ifndef HALINTERRUPT_H
 #define HALINTERRUPT_H
 #include <stdlib/stdint.h>
+#include <plat/device.h>
 
 void interrupt_init_controller(void);
 void interrupt_init_local_controller(void);

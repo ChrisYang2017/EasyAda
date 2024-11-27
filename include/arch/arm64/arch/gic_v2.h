@@ -10,34 +10,77 @@
  * See the Mulan PubL v2 for more details.
  */
 
-#ifndef __GIC_V2_H__
-#define __GIC_V2_H__
+#ifndef GIC_V2_H
+#define GIC_V2_H
+#include <stdlib/stdint.h>
 
-#ifndef NULL
-#define NULL 0
-#endif
+/*******************************************************************************
+ * CPU interface register
+ ******************************************************************************/
 
-#ifndef bitmask
-#define bitmask(x) (1ul << (x))
-#endif
+/* CPU Interface Control Register */
+#define GICC_CTLR_ENABLEGRP1_BIT   (0x1U)
 
-#ifndef lowbitsmask
-#define lowbitsmask(x) (bitmask(x) - 1ul)
-#endif
+/* Interrupt Acknowledge Register*/
+#define GICC_IAR_ID_OFF  0U
+#define GICC_IAR_ID_LEN  10U
+#define GICC_IAR_CPU_OFF 10U
+#define GICC_IAR_CPU_LEN 3U
 
-typedef unsigned char  uint8_t;
-typedef unsigned short uint16_t;
-typedef unsigned int   uint32_t;
+/* End of Interrupt Register */
+#define GICC_EOIR_ID_OFF  0U
+#define GICC_EOIR_ID_LEN  10U
+#define GICC_EOIR_CPU_OFF 10U
+#define GICC_EOIR_CPU_LEN 3U
 
-int gicv2_driver_init(void);
+/* Deactivate Interrupt Register */
+#define GICC_DIR_ID_OFF  0U
+#define GICC_DIR_ID_LEN  10U
+#define GICC_DIR_CPU_OFF 10U
+#define GICC_DIR_CPU_LEN 3U
 
-void     gicd_init(void);
-void     gicd1_init(void);
-void     gicc_init(void);
-void     gic_sgi_trigger(unsigned int id, int security, unsigned int filter, unsigned char cpulist);
-void     arm_gic_end_of_interrupt(uint32_t cpu, uint32_t id);
-uint32_t arm_gic_acknowledge_interrupt(void);
-void     gicv2_int_enable(uint32_t irqn);
-void     gicv2_int_disable(uint32_t irqn);
+/*******************************************************************************
+ * Distributor register
+ ******************************************************************************/
+
+/* Distributor Control Register, GICD_CTLR */
+#define GICD_CTRL_ENABLE_OFF  1U
+#define GICD_CTRL_ENABLE_MASK 1U
+#define GICD_CTLR_ENABLE_BIT  (1U)
+
+/*  Interrupt Controller Type Register, GICD_TYPER */
+#define GICD_TYPER_ITLN_OFF   0U
+#define GICD_TYPER_ITLN_LEN   5U
+#define GICD_TYPER_CPUNUM_OFF 5U
+#define GICD_TYPER_CPUNUM_LEN 3U
+#define GICD_TYPER_LSPI_OFF   11U
+#define GICD_TYPER_LSPI_LEN   6U
+
+/* Software Generated Interrupt Register, GICD_SGIR */
+#define GICD_SGIR_SGIINTID_OFF    0U
+#define GICD_SGIR_SGIINTID_LEN    4U
+#define GICD_SGIR_CPUTRGLST_OFF   16U
+#define GICD_SGIR_CPUTRGLST_LEN   8U
+#define GICD_SGIR_TRGLSTFLT_OFF   24U
+#define GICD_SGIR_TRGLSTFLT_LEN   2U
+
+
+void     gic_dist_init(uint64_t base);
+void     gic_cpu_init(uint64_t base);
+void     gic_send_sgi(uint32_t irq, uint32_t filter, uint8_t cpulist);
+uint32_t gic_get_active_irq(void);
+void     gic_enable_irq(uint32_t irq);
+void     gic_disable_irq(uint32_t irq);
+void     gic_set_eoi(uint32_t irq);
+void     gic_set_dir(uint32_t irq);
+void     gic_set_priority(uint32_t irq, uint32_t pri);
+void     gic_set_cfg(uint32_t irq, uint32_t cfg);
+void     gic_set_pendsgi(uint32_t irq);
+void     gic_clear_pend(uint32_t irq);
+void     gic_set_active(uint32_t irq);
+void     gic_clear_active(uint32_t irq);
+void     gic_set_targets(uint32_t irq, uint32_t target);
+void     gic_set_pend(uint32_t irq);
+uint32_t gic_read_typer(void);
 
 #endif
