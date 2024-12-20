@@ -63,7 +63,7 @@ static inline bool notification_has_waiters(notification_t *ntfn)
 
 static inline void notification_set_state(notification_t *ntfn, uint8_t state)
 {
-    assert(state >= NTFN_IDLE && state <= NTFN_DIED);
+    assert(state <= NTFN_DIED);
 
     ntfn->state = state;
 }

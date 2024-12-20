@@ -59,6 +59,7 @@ static int region_map(addrspace_t *as, const region_t *r, unsigned int type,
     int             result;
     int             cachable = (type == MAP_TYPE_RAM) ? MAP_FLAG_CACHEABLE : 0;
 
+    result = 0;
     for (; cur->size > 0; cur++) {
         unsigned int attr = 0;
 
