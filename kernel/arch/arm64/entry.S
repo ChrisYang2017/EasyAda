@@ -11,6 +11,7 @@
  */
 
 #include <plat/config.h>
+#include <generated/autoconf.h>
 #include "tools/assembler.h"
 
 #define CONTROL_M         0
@@ -29,8 +30,12 @@
 #define MMU_MAIR_ATTR3        (0x44 << (8 * 3))
 
 .global _start
+.global _start_secondary
+
 .section ".entry", "ax"
+
 _start:
+_start_secondary:
     tlbi vmalle1is
     dcache cisw
     isb
@@ -95,7 +100,22 @@ _start:
 mmu_enable:
 #endif
 
+#ifdef CONFIG_PLAT_QEMU_VIRT
+    mrs x0, mpidr_el1
+    mov x1, #0xff
+    and x0, x0, x1
+#else
+    mrs x0, mpidr_el1
+    mov x1, #0xff00
+    and x0, x0, x1
+    lsr x0, x0, #8
+#endif
+    cmp x0, #0x0
+    bne .go
+
     bl relocate_data
+
+.go:
     bl init_kernel
 #ifdef JUMP_EL0
     bl current_context_sp
@@ -120,10 +140,16 @@ el0_entry:
 
 
 get_idle_stack_x0_to_x3:
+#ifdef CONFIG_PLAT_QEMU_VIRT
+    mrs x0, mpidr_el1
+    mov x1, #0xff
+    and x0, x0, x1
+#else
     mrs x0, mpidr_el1
     mov x1, #0xff00
     and x0, x0, x1
     lsr x0, x0, #8
+#endif
 
     ldr x1, =tempstack
     ldr x2, =CONFIG_STACK_SIZE

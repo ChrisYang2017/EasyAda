@@ -108,7 +108,7 @@ static int handle_config(capability_t *cap, unsigned int msglen, unsigned long e
     } else if (task->cpu_set == AFFINITY_CPU0) {
         task->affinity = 0;
     } else {
-        task->affinity = get_free_core();
+        task->affinity = 0;
     }
 #else
     task->affinity = 0;
@@ -134,9 +134,6 @@ static int handle_config(capability_t *cap, unsigned int msglen, unsigned long e
     } else {
         task_set_state(task, TASK_READY);
         schedule_attach(task);
-#ifdef CONFIG_ENABLE_SMP
-        smp_tranfer_task(task, task->affinity);
-#endif
     }
 
     return ESUCCESS;

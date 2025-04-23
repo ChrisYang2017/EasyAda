@@ -112,12 +112,6 @@ void timer_handler(void)
 
     schedule();
 
-#ifdef CONFIG_ENABLE_SMP
-    if (current_cpu() == 0U) {
-        load_balance();
-    }
-#endif
-
     timer_next(CONFIG_TIMER_TICK_US);
 }
 

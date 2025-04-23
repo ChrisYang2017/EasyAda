@@ -27,3 +27,4 @@ obj-y += traps.o
 obj-y += cpu.o
 obj-y += generic_timers.o
 obj-y += interrupt_ctrl.o
+obj-y += psci.o

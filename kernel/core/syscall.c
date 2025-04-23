@@ -165,7 +165,11 @@ SYSCALL_DEFINE(reg_get_ep)
 SYSCALL_DEFINE(get_core_id)
 {
     word_t mpidr = scr_read_MPIDR();
+#ifdef CONFIG_PLAT_QEMU_VIRT
+    mpidr        = (mpidr & 0xffUL);
+#else
     mpidr        = (mpidr & 0xff00UL) >> 8;
+#endif
     task_set_retcode(current(), mpidr);
 }
 

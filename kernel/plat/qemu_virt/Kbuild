@@ -9,3 +9,4 @@
 # See the Mulan PubL v2 for more details.
 
 obj-y += device.o
+obj-${CONFIG_ENABLE_SMP} += platsmp.o

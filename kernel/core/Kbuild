@@ -24,3 +24,4 @@ obj-y += ipcbuffer.o
 obj-y += fault.o
 obj-y += mutex.o
 obj-y += mm.o
+obj-${CONFIG_ENABLE_SMP} += smp.o
