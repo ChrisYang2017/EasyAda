@@ -12,6 +12,7 @@
 
 #include <plat/config.h>
 #include <core/interrupt.h>
+#include <core/smp.h>
 #include <hal/interrupt_ctrl.h>
 #include <arch/idle.h>
 #include <arch/pagetable.h>
@@ -187,9 +188,38 @@ void tlbi_test(void)
     }
 }
 
+#ifdef CONFIG_ENABLE_SMP
+void BOOTONLY init_secondary_core(void)
+{
+    cpu_init();
+
+    smp_secondary_cores_up();
+
+    kernel_addrspace_active();
+
+    user_addrspace_active();
+
+    timer_datas_init(current_cpu());
+
+    pt_init();
+
+    schedule_init(create_idle_task());
+
+    timer_next(10);
+    dprintf("start cpu%d\n", current_cpu());
+}
+#endif
+
 void init_kernel(void)
 {
     dprintf("start init kernel!\n");
+
+#ifdef CONFIG_ENABLE_SMP
+    if(current_cpu() != 0) {
+        init_secondary_core();
+        return;
+    }
+#endif
 
     cpsr_dump_info();
     cpu_init();
@@ -198,6 +228,10 @@ void init_kernel(void)
     if (current_cpu() == 0) {
         interrupt_init_controller();
     }
+
+#ifdef CONFIG_ENABLE_SMP
+    smp_boot_secondary_cpu();
+#endif
 
     domain_init(CONFIG_START_DOMAIN);
 
@@ -230,4 +264,8 @@ void init_kernel(void)
     dprintf("end init kernel!\n");
 
     boottime_calculate();
+
+#ifdef CONFIG_ENABLE_SMP
+    smp_active_secondary_cores();
+#endif
 }

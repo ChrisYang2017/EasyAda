@@ -14,11 +14,16 @@
 #define CORTEX_A55_CPU_H
 
 #include <arch/scr.h>
+#include <generated/autoconf.h>
 
 static inline unsigned int current_cpu(void)
 {
     word_t mpidr = scr_read_MPIDR();
+#ifdef CONFIG_PLAT_QEMU_VIRT
+    return mpidr & 0xff;
+#else
     return (mpidr & 0xff00) >> 8;
+#endif
 }
 
 void cpu_init(void);

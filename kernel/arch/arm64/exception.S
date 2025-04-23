@@ -11,6 +11,7 @@
  */
 
 #include <plat/config.h>
+#include <generated/autoconf.h>
 
 .macro  switch_el, xreg, el3_label, el2_label, el1_label
     mrs \xreg, CurrentEL
@@ -248,10 +249,16 @@ exception_exit:
 
 setup_temp_stack:
 #ifdef CONFIG_ENABLE_SMP
+#ifdef CONFIG_PLAT_QEMU_VIRT
+    mrs x5, mpidr_el1
+    mov x6, #0xff
+    and x5, x5, x6
+#else
     mrs x5, mpidr_el1
     mov x6, #0xff00
     and x5, x5, x6 
     lsr x5, x5, #8
+#endif
     mov x6, #(2 * CONFIG_STACK_SIZE)
     ldr x7, =temp_stack
     add x5, x5, #1
