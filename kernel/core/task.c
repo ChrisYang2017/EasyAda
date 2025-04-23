@@ -55,6 +55,8 @@ void task_init(tcb_t *tcb, uint32_t type)
 
     tcb->currentts = &(tcb->timeslice);
 
+    tcb->sched_policy = SCHED_FIFO;
+
     tcb->state  = TASK_INACTIVE;
     tcb->flags  = 0;
     tcb->domain = 0;

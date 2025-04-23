@@ -124,6 +124,10 @@ void schedule_accept_task(tcb_t *task);
 
 void schedule_action_change(tcb_t *action);
 
+void schedule_yield(tcb_t *task);
+
+void schedule_exec_rr(tcb_t *task);
+
 void task_enque(schedule_data_t *sd, tcb_t *task);
 
 #ifdef CONFIG_KERNEL_MCS

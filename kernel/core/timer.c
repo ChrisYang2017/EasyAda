@@ -69,7 +69,7 @@ void timer_handler(void)
 #endif
     time_data_t *time_data = get_time_data(current_cpu());
 
-    time_data->boottime.time += time_data->countdown;
+    time_data->boottime.time += CONFIG_TIMER_TICK_US;
 
 #ifdef CONFIG_KERNEL_MCS
     NODE_STATE_ON_CORE(ksConsumed, current_cpu()) += time_data->countdown;
@@ -95,6 +95,13 @@ void timer_handler(void)
 
     schedule_wakeup(time_data->boottime.time);
 
+
+    tcb_t *cur = current();
+    if (cur->sched_policy == SCHED_RR) {
+        schedule_exec_rr(cur);
+    }
+
+
 #if CONFIG_DOM_NUMBER > 1
     deductCurDomainTime(time_data->countdown);
 
@@ -110,6 +117,8 @@ void timer_handler(void)
         load_balance();
     }
 #endif
+
+    timer_next(CONFIG_TIMER_TICK_US);
 }
 
 void timer_next(unsigned int us)

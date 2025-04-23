@@ -69,6 +69,7 @@ static int handle_config(capability_t *cap, unsigned int msglen, unsigned long e
     unsigned long  stacklen = args[3];
     const char    *name     = (const char *)args[8];
     unsigned int   cpu_set  = args[9];
+    unsigned int   sched_policy  = args[10];
 
     unsigned long maxpriority = task_get_maxpriority(current());
     unsigned long priority    = (args[4] < maxpriority) ? maxpriority : args[4];
@@ -90,6 +91,7 @@ static int handle_config(capability_t *cap, unsigned int msglen, unsigned long e
     if (priority >= CONFIG_MAX_PRIORITY) {
         priority = CONFIG_MAX_PRIORITY - 1;
     }
+    task_set_sched_policy(task, sched_policy);
     task_set_priority(task, priority);
     task_set_maxpriority(task, maxpriority);
     task_set_timeslice(task, timeslice);

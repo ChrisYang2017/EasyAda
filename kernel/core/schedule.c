@@ -79,6 +79,17 @@ static void readyqueue_deque(schedule_data_t *sd, tcb_t *tcb)
     }
 }
 
+static void readyqueue_enque(schedule_data_t *sd, tcb_t *tcb)
+{
+    assert(tcb->state == TASK_READY);
+
+    int index = get_readyqueue_index(tcb);
+    if (list_is_empty(&sd->readyqueue[index])) {
+        bitmap_set(sd, tcb->domain, tcb->priority);
+    }
+    list_insert(&sd->readyqueue[index], &tcb->runlist);
+}
+
 static void readyqueue_append(schedule_data_t *sd, tcb_t *tcb)
 {
     assert(tcb->state == TASK_READY);
@@ -126,6 +137,20 @@ static void pendqueue_enque(schedule_data_t *sd, tcb_t *tcb)
     list_insert(pos, &tcb->runlist);
 }
 
+void schedule_yield(tcb_t *task) 
+{
+    unsigned int core_id = task_get_affinity(task);
+    schedule_data_t *sd = get_schedule_data(core_id);
+
+    if (!readyqueue_is_empty(sd, curDomainId)) {
+        task->state = TASK_READY;
+        task->timeslice.timeleft = task->timeslice.timeslice;
+        readyqueue_append(sd, task);
+        sd->pcurrent = readyqueue_next(sd, curDomainId);
+        schedule_action_change(ACTION_CHOOSE_NEW);
+    }
+}
+
 void schedule_wakeup(unsigned int currenttime)
 {
     (void)currenttime;
@@ -141,7 +166,7 @@ void schedule_wakeup(unsigned int currenttime)
             }
             list_remove(&cur->runlist);
             cur->state = TASK_READY;
-            readyqueue_append(sd, cur);
+            readyqueue_enque(sd, cur);
         } else {
             break;
         }
@@ -154,7 +179,7 @@ void schedule_wakeup(unsigned int currenttime)
             }
             list_remove(&cur->runlist);
             cur->state = TASK_READY;
-            readyqueue_append(sd, cur);
+            readyqueue_enque(sd, cur);
         } else {
             break;
         }
@@ -193,7 +218,7 @@ void task_enque(schedule_data_t *sd, tcb_t *task)
                 task->timeslice.readytime = timer_current();
             }
 
-            readyqueue_append(sd, task);
+            readyqueue_enque(sd, task);
             break;
 
         case TASK_SLEEP:
@@ -438,18 +463,6 @@ void schedule(void)
 
 #endif    // CONFIG_KERNEL_MCS
     timer_next(next_interrupt);
-#else
-    next_interrupt = next->timeslice.timeslice * 1000;
-
-    if (domScheduleLength > 1U) {
-        next_interrupt = MIN(next_interrupt, +curDomainTime * 1000);
-    }
-
-    if (!pendqueue_is_empty(sd)) {
-        tcb_t *cur     = container_of(sd->pendqueue.next, tcb_t, runlist);
-        next_interrupt = MIN(next_interrupt, cur->timeslice.readytime.time - timer_current().time);
-    }
-    timer_next(next_interrupt);
 #endif
 #if SCHEDULE_TEST
     count_end();
@@ -482,3 +495,17 @@ void schedule_action_change(tcb_t *action)
     schedule_data_t *_sd = current_schedule_data();
     _sd->action          = action;
 }
+
+
+void schedule_exec_rr(tcb_t *task) 
+{
+    time_data_t *time_data = get_time_data(current_cpu());
+
+    if (task->timeslice.timeleft < time_data->countdown) {
+        task->timeslice.timeleft = task->timeslice.timeslice;
+        schedule_yield(task);
+    } else {
+        task->timeslice.timeleft -= time_data->countdown;
+    }
+}
+
