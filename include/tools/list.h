@@ -62,7 +62,10 @@ static inline void list_append(list_t *head, list_t *node)
     assert(head != 0);
     assert(node != 0);
 
-    list_insert(head->prev, node);
+    head->prev->next = node;
+    node->prev = head->prev;
+    head->prev = node;
+    node->next = head;
 }
 
 static inline void list_remove(list_t *node)

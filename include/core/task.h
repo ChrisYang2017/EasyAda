@@ -57,6 +57,9 @@
 #define PTHREAD_KEY_2NDLEVEL_SIZE 32
 #define PTHREAD_KEY_1STLEVEL_SIZE ((PTHREAD_KEYS_MAX + PTHREAD_KEY_2NDLEVEL_SIZE - 1) / PTHREAD_KEY_2NDLEVEL_SIZE)
 
+#define SCHED_FIFO     1        /* FIFO scheduling policy */
+#define SCHED_RR       2        /* RR scheduling policy */
+
 typedef struct timeslice_s {
     time_t       readytime;
     unsigned int timeslice;
@@ -113,6 +116,8 @@ typedef struct task_control_block {
 
     uint32_t priority;
     uint32_t maxpriority;
+
+    int32_t sched_policy;
 
     void *ipcbuffer;
 
@@ -251,6 +256,11 @@ static inline void task_set_priority(tcb_t *tcb, uint32_t prio)
     tcb->priority = prio;
 }
 
+static inline void task_set_sched_policy(tcb_t *task, int32_t sched_policy)
+{
+    task->sched_policy = sched_policy;
+}
+
 static inline void task_set_maxpriority(tcb_t *tcb, uint32_t prio)
 {
     tcb->maxpriority = prio;
@@ -349,4 +359,5 @@ static inline int tcb_put(tcb_t *tcb)
 void task_init(tcb_t *tcb, uint32_t type);
 void task_switch_prepare(tcb_t *to, tcb_t *from);
 void task_clone(tcb_t *target, tcb_t *src, unsigned long id);
+
 #endif
