@@ -20,7 +20,6 @@
 #include <core/dprintf.h>
 #include <core/pbuddy.h>
 #include <uapi/errors.h>
-#include <generated/autoconf.h>
 
 static addrspace_t kspace;
 static addrspace_t rsspace;
