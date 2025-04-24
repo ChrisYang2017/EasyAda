@@ -93,11 +93,21 @@ static int handle_config(capability_t *cap, unsigned int msglen, unsigned long e
     }
     task_set_sched_policy(task, sched_policy);
     task_set_priority(task, priority);
+    task_set_orig_priority(task,priority);
     task_set_maxpriority(task, maxpriority);
     task_set_timeslice(task, timeslice);
     task_set_affinity(task, 0);
     task_set_domain(task, 0);
     task->cpu_set = cpu_set;
+    if(sched_policy == SCHED_SPORADIC) {
+        sporadic_param_t *param = (sporadic_param_t*)args[6];
+        task->ss_low_priority  = param->ss_low_priority;
+        task->ss_repl_period = param->ss_repl_period;
+        task->ss_init_budget   = param->ss_init_budget;
+        task->curr_budget = task->ss_init_budget;
+        task->activation_time = timer_current().time;
+    }
+
 #ifdef CONFIG_ENABLE_SMP
     if (task->cpu_set == AFFINITY_CPU3) {
         task->affinity = 3;
@@ -388,6 +398,8 @@ void cap_task_dispatcher(capability_t *cap, unsigned long tag, unsigned long m0,
             } else {
                 sd->action = ACTION_CHOOSE_NEW;
             }
+
+            repl_clear_by_task(quit);
             break;
         }
         case CAP_THREAD_YIELD:

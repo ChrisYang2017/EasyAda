@@ -309,6 +309,7 @@ void schedule_init(tcb_t *idle)
     }
     spin_init_unlocked(&sd->lock);
     list_init(&sd->pendqueue);
+    list_init(&sd->replenish_list);
     bitmap_init(sd);
 
     tcb_get(sd->pidle);
@@ -506,6 +507,137 @@ void schedule_exec_rr(tcb_t *task)
         schedule_yield(task);
     } else {
         task->timeslice.timeleft -= time_data->countdown;
+    }
+}
+
+void schedule_change_task_priority(tcb_t *task, int32_t new_priority)
+{
+    schedule_data_t *sd = NULL;
+    unsigned int core_id;
+
+    core_id = task_get_affinity(task);
+    sd = get_schedule_data(core_id);
+
+    task_set_priority(task, new_priority);
+
+    if (task != current()) {
+        readyqueue_deque(sd, task);
+    }
+
+    readyqueue_enque(sd, task);
+
+    if (task == current()) {
+        sd->pcurrent = readyqueue_next(sd, curDomainId);
+    }
+    sd->action = ACTION_CHOOSE_NEW;
+}
+
+static void schedule_task_priority_up(tcb_t *task)
+{
+    int32_t prio = task_get_orig_priority(task);
+    schedule_change_task_priority(task, prio);
+}
+
+static void schedule_task_priority_down(tcb_t *task)
+{
+    int32_t prio = task_get_low_priority(task);
+    schedule_change_task_priority(task, prio);
+}
+
+static void repl_add(tcb_t *task)
+{
+    schedule_data_t *sd = NULL;
+    replenish_t *repl = NULL;
+    replenish_t *pos = NULL;
+
+    unsigned int core_id;
+
+    /**
+     * @brief   Each replenishment operation will add the budget to the initial budget,
+     *          so Replenishment exceeding t_ss_max_repl can be ignored
+     *
+     */
+    if (task_get_replcount(task) >= task_get_maxrepl(task)) {
+        return;
+    }
+
+    repl = task_get_replenish(task);
+    list_init(&repl->t_sched_list);
+    repl->t_repl_time = task_get_replperiod(task) + task_get_activation_time(task);
+    repl->t_task = task;
+
+    task_set_replcount(task, 1);
+
+    /**
+     * @brief   add repl to scheduler replenish_list
+     *
+     */
+
+    core_id = task_get_affinity(task);
+    sd = get_schedule_data(core_id);
+
+    list_foreach(pos, &sd->replenish_list, replenish_t, t_sched_list) {
+        if (repl->t_repl_time < pos->t_repl_time) {
+            list_append(&pos->t_sched_list, &repl->t_sched_list);
+            break;
+        }
+    }
+
+    if (list_is_empty(&repl->t_sched_list)) {
+        list_append(&sd->replenish_list, &repl->t_sched_list);
+    }
+
+    schedule_task_priority_down(task);
+    return;
+}
+
+static void repl_del(replenish_t *repl)
+{
+    list_remove(&repl->t_sched_list);
+}
+
+static void repl_exec(replenish_t *repl, uint64_t current_time_us)
+{
+    tcb_t *task = repl->t_task;
+    task_set_curbudget(task, task_get_initbudget(task));
+
+    repl_del(repl);
+    task_set_replcount(task, 0);
+
+    if (task_get_state(task) == TASK_READY) {
+        task_set_activation_time(task, current_time_us);
+    }
+
+    schedule_task_priority_up(task);
+}
+
+void repl_clear_by_task(tcb_t *task)
+{
+    replenish_t *repl = task_get_replenish(task);
+    repl_del(repl);
+}
+
+void schedule_exec_repl(const schedule_data_t *sd)
+{
+    replenish_t *pos = NULL;
+    replenish_t *n = NULL;
+    list_foreach_safe(pos, n, &sd->replenish_list, replenish_t, t_sched_list) {
+        if (pos->t_repl_time <= timer_current().time) {
+            repl_exec(pos, timer_current().time);
+        }
+
+    }
+}
+
+void schedule_exec_sched_sporadic(tcb_t *task)
+{
+    if ((task->sched_policy == SCHED_SPORADIC) && (task_get_curbudget(task) > 0UL)) {
+        if (task_get_curbudget(task) <= (uint64_t)CONFIG_TIMER_TICK_US) {
+            task_set_curbudget(task, 0);
+            repl_add(task);
+        } else {
+            task_set_curbudget(task, task_get_curbudget(task) - (uint64_t)CONFIG_TIMER_TICK_US);
+        }
     }
 }
 

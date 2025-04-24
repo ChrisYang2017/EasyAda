@@ -63,8 +63,17 @@ void task_init(tcb_t *tcb, uint32_t type)
 
     tcb->maxpriority  = CONFIG_DEFAULT_PRIORITY;
     tcb->priority     = CONFIG_DEFAULT_PRIORITY;
+    tcb->orig_priority = CONFIG_DEFAULT_PRIORITY;
     tcb->ipcbuffer    = NULL;
     tcb->faulthandler = NULL;
+
+    tcb->ss_low_priority = CONFIG_MAX_PRIORITY -1;
+    tcb->ss_init_budget = 50000;
+    tcb->ss_repl_period = 100000;
+    tcb->ss_max_repl = 1;
+    tcb->repl_count = 0;
+    tcb->curr_budget = 0;
+    tcb->activation_time = 0;
 
     tcb->proc_idx = 0;
     tcb->owner    = NULL;
@@ -89,6 +98,7 @@ void task_init(tcb_t *tcb, uint32_t type)
 
     list_init(&tcb->callernode);
     list_init(&tcb->callers);
+    list_init(&tcb->replenish.t_sched_list);
 
     task_set_name(tcb, "Unset");
     cap_make_empty(&tcb->cnode);

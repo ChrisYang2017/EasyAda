@@ -99,8 +99,11 @@ void timer_handler(void)
     tcb_t *cur = current();
     if (cur->sched_policy == SCHED_RR) {
         schedule_exec_rr(cur);
+    } else if (cur->sched_policy == SCHED_SPORADIC) {
+        schedule_exec_sched_sporadic(cur);
     }
 
+    schedule_exec_repl(sd);
 
 #if CONFIG_DOM_NUMBER > 1
     deductCurDomainTime(time_data->countdown);
