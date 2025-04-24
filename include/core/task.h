@@ -59,6 +59,7 @@
 
 #define SCHED_FIFO     1        /* FIFO scheduling policy */
 #define SCHED_RR       2        /* RR scheduling policy */
+#define SCHED_SPORADIC 3        /* SPORADIC scheduling policy */
 
 typedef struct timeslice_s {
     time_t       readytime;
@@ -94,6 +95,18 @@ struct space_struct {
     unsigned int     elf_index;
 };
 
+typedef struct replenish {
+    list_t t_sched_list;       ///< list, link to sheduler
+    tcb_t      *t_task;             ///< task information
+    uint64_t    t_repl_time;        ///< replenishment time (us)
+} replenish_t;
+
+typedef struct sporadic_param {
+    int32_t ss_low_priority;
+    int32_t ss_repl_period;
+    int32_t ss_init_budget;
+} sporadic_param_t;
+
 typedef struct task_control_block {
     uint32_t magic;
     uint32_t id;
@@ -115,7 +128,17 @@ typedef struct task_control_block {
     cptr_t cptr;
 
     uint32_t priority;
+    int32_t  orig_priority;
     uint32_t maxpriority;
+
+    int32_t  ss_low_priority;
+    int32_t  ss_init_budget;
+    uint64_t ss_repl_period;
+    int32_t  ss_max_repl;
+    int32_t  repl_count;
+    uint64_t curr_budget;
+    uint64_t activation_time;
+    struct replenish replenish;
 
     int32_t sched_policy;
 
@@ -359,5 +382,69 @@ static inline int tcb_put(tcb_t *tcb)
 void task_init(tcb_t *tcb, uint32_t type);
 void task_switch_prepare(tcb_t *to, tcb_t *from);
 void task_clone(tcb_t *target, tcb_t *src, unsigned long id);
+
+static inline int32_t task_get_replcount(const tcb_t *task)
+{
+    return task->repl_count;
+}
+
+static inline void task_set_replcount(tcb_t *task, int32_t value)
+{
+    task->repl_count = value;
+}
+
+static inline int32_t task_get_maxrepl(const tcb_t *task)
+{
+    return task->ss_max_repl;
+}
+
+static inline struct replenish *task_get_replenish(tcb_t *task)
+{
+    return &task->replenish;
+}
+
+static inline uint64_t task_get_replperiod(const tcb_t *task)
+{
+    return task->ss_repl_period;
+}
+
+static inline uint64_t task_get_initbudget(const tcb_t *task)
+{
+    return task->ss_init_budget;
+}
+static inline int32_t task_get_low_priority(const tcb_t *task)
+{
+    return task->ss_low_priority;
+}
+
+static inline uint64_t task_get_curbudget(const tcb_t *task)
+{
+    return task->curr_budget;
+}
+
+static inline void task_set_curbudget(tcb_t *task, uint64_t value)
+{
+    task->curr_budget = value;
+}
+
+static inline int32_t task_get_orig_priority(const tcb_t *task)
+{
+    return task->orig_priority;
+}
+
+static inline void task_set_orig_priority(tcb_t *task, int32_t prio)
+{
+    task->orig_priority = prio;
+}
+
+static inline uint64_t task_get_activation_time(const tcb_t *task)
+{
+    return task->activation_time;
+}
+
+static inline void task_set_activation_time(tcb_t *task, uint64_t value)
+{
+    task->activation_time = value;
+}
 
 #endif

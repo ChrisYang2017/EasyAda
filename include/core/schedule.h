@@ -32,6 +32,7 @@ typedef struct schedule_data {
 
     list_t readyqueue[CONFIG_MAX_PRIORITY * CONFIG_DOM_NUMBER];
     list_t pendqueue;
+    list_t replenish_list;
 
     tcb_t *action;
 
@@ -129,6 +130,10 @@ void schedule_yield(tcb_t *task);
 void schedule_exec_rr(tcb_t *task);
 
 void task_enque(schedule_data_t *sd, tcb_t *task);
+
+void schedule_exec_repl(const schedule_data_t *sd);
+void schedule_exec_sched_sporadic(tcb_t *task);
+void repl_clear_by_task(tcb_t *task);
 
 #ifdef CONFIG_KERNEL_MCS
 long                 check_critical_point(schedule_data_t *sd);
