@@ -73,4 +73,12 @@ enum cap_mutex_operation {
     CAP_MUTEX_OP_OWNER,
     CAP_MUTEX_OP_DESTROY,
 };
+
+enum cap_cond_operation {
+    CAP_COND_OP_TIMED_WAIT,
+    CAP_COND_OP_SIGNAL,
+    CAP_COND_OP_BROADCAST,
+    CAP_COND_OP_DESTROY,
+};
+
 #endif

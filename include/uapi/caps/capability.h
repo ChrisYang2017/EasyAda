@@ -31,6 +31,7 @@ enum capability_type {
 
     CAP_ARMSMC,
     CAP_MUTEX,
+    CAP_COND,
     CAP_COUNT,
 
     KOBJECT_AS_PUD,

@@ -18,4 +18,4 @@ obj-y +=ram.o
 obj-y +=task.o
 obj-${CONFIG_FORWARD_SMC} += armsmc.o
 obj-y +=mutex.o
-
+obj-y +=cond.o

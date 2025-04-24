@@ -15,6 +15,7 @@
 
 #include <core/object.h>
 #include <core/task.h>
+#include <core/schedule.h>
 
 #include <stdlib/stdint.h>
 #include <tools/list.h>
@@ -25,8 +26,33 @@ typedef struct mutex {
     tcb_t   *owner;
     list_t   ownerlist;
     int      maxsem;
+    unsigned char maxprior;
     object_t obj;
 } DEFAULT_ALINMENT mutex_t;
+
+static inline void try_promote(tcb_t *tcb, int newprior)
+{
+    mutex_t *target_m;
+    if (tcb->priority == newprior) {
+        return;
+    }
+    schedule_try_changeprior(tcb, newprior);
+    if (!tcb->lock) {
+        return;
+    }
+    switch(tcb->locktype) {
+        case CAP_MUTEX:
+            target_m = tcb->lock;
+            if (target_m->maxprior <= newprior) {
+                return;
+            }
+            target_m->maxprior = newprior;
+            try_promote(target_m->owner, newprior);
+	    break;
+        default:
+            break;
+    }
+}
 
 static inline void mutex_get(mutex_t *mutex)
 {

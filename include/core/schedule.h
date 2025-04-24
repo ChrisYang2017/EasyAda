@@ -129,6 +129,8 @@ void schedule_yield(tcb_t *task);
 
 void schedule_exec_rr(tcb_t *task);
 
+void schedule_try_changeprior(tcb_t* target, int newprior);
+
 void task_enque(schedule_data_t *sd, tcb_t *task);
 
 void schedule_exec_repl(const schedule_data_t *sd);

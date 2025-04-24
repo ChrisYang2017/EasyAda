@@ -127,6 +127,8 @@ typedef struct task_control_block {
 
     cptr_t cptr;
 
+    void*         lock;
+    unsigned char locktype;
     uint32_t priority;
     int32_t  orig_priority;
     uint32_t maxpriority;
@@ -141,6 +143,9 @@ typedef struct task_control_block {
     struct replenish replenish;
 
     int32_t sched_policy;
+
+    void* cond;
+    void* cond_mutex;
 
     void *ipcbuffer;
 
