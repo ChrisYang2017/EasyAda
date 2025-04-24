@@ -641,3 +641,15 @@ void schedule_exec_sched_sporadic(tcb_t *task)
     }
 }
 
+void schedule_try_changeprior(tcb_t* target, int newprior)
+{
+    int core_id = task_get_priority(target);
+    if(target->state != TASK_READY || current() == target) {
+        target->priority = newprior;
+    } else {
+        schedule_data_t *_sd = get_schedule_data(core_id);
+        readyqueue_deque(_sd, target);
+        target->priority = newprior;
+        readyqueue_enque(_sd, target);
+    }
+}

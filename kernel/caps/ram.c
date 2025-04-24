@@ -18,6 +18,7 @@
 #include <stdlib/stdint.h>
 #include <tools/macros.h>
 #include <caps/mutex.h>
+#include <caps/cond.h>
 #include <caps/addrspace.h>
 #include <caps/cnode.h>
 #include <caps/endpoint.h>
@@ -117,6 +118,12 @@ static int handler_mkcap(unsigned long addr, unsigned int type, unsigned long ta
             cap_mutex_init(slot, (mutex_t *)addr);
             ret = ESUCCESS;
             break;
+
+	case CAP_COND:
+	    cond_init((cond_t *)addr);
+	    cap_cond_init(slot, (cond_t *)addr);
+	    ret = ESUCCESS;
+	    break;
 
         default:
             break;

@@ -22,6 +22,7 @@
 #include <core/schedule.h>
 #include <core/task.h>
 #include <caps/mutex.h>
+#include <caps/cond.h>
 #include <caps/addrspace.h>
 #include <caps/armsmc.h>
 #include <caps/capability.h>
@@ -63,6 +64,7 @@ const cap_dispatcher_t capdispatchers[] = {
     [CAP_THREAD]      = cap_task_dispatcher,
     [CAP_ADDRSPACE]   = NULL,
     [CAP_MUTEX]       = cap_mutex_dispatcher,
+    [CAP_COND]        = cap_cond_dispatcher,
 #ifdef CONFIG_FORWARD_SMC
     [CAP_ARMSMC] = cap_armsmc_dispatcher,
 #endif
