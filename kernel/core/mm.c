@@ -184,7 +184,7 @@ void add_vma_region(struct mm_struct *mm, uint64_t va_des, uint64_t va_heap, uin
     return;
 }
 
-#define GET_PADDR_IN_PTE(entry) (((uint64_t)(entry).table.next_table_addr) << PAGE_SHIFT)
+#define GET_PADDR_IN_PTE(entry) (((uint64_t)PTE_TABLE_READ_ADDR((entry))) << PAGE_SHIFT)
 #define GET_NEXT_PTP(entry)     allocator_vbase(GET_PADDR_IN_PTE(entry))
 
 int remove_vma_region(struct mm_struct *mm, unsigned long va_start, unsigned long va_size)
@@ -225,21 +225,21 @@ static void detail_pte(pte_t p, int level);
 void do_info_memory(page_table_t *cur_pg, int cur_level)
 {
     for (size_t i = 0; i < PTP_ENTRIES; i++) {
-        if (!IS_PTE_INVALID(cur_pg->entry[i].pte)) {
+        if (!IS_PTE_INVALID(cur_pg->entry[i])) {
             if (cur_level < 3) {
-                if (cur_pg->entry[i].table.is_table != 0U) {
+                if (IS_PTE_TABLE(cur_pg->entry[i])) {
                     page_table_t *next_ptp = (page_table_t *)GET_NEXT_PTP(cur_pg->entry[i]);
                     do_info_memory(next_ptp, ++cur_level);
                 } else {
                     dprintf("L%d.index = %d page table item is block ==> pte = %x  \n", cur_level, i,
-                            cur_pg->entry[i].pte);
+                            cur_pg->entry[i]);
                     detail_pte(cur_pg->entry[i], cur_level);
                 }
 
             } else if (cur_level == 3) {
-                if (cur_pg->entry[i].l3_page.is_page != 0U) {
+                if (IS_PTE_TABLE(cur_pg->entry[i])) {
                     dprintf("L%d.index = %d page table item is page ==> pte = %x \n", cur_level, i,
-                            cur_pg->entry[i].pte);
+                            cur_pg->entry[i]);
                     detail_pte(cur_pg->entry[i], cur_level);
                 } else {
                     dprintf("error flag mask==> L%d.is_page = 0 \n", cur_level);
@@ -304,46 +304,47 @@ void check_va_attribute(page_table_t *pgtbl, uint64_t va)
 
 static void detail_pte(pte_t p, int level)
 {
-    dprintf("-------------------L%d.pte----------------------- \n");
+    dprintf("-------------------L%d----------------------- \n");
     dprintf("pte = %x \n", p);
     switch (level) {
         case 1:
             dprintf("block represent 1G \n");
-            dprintf("vaild = %x table = %x attr_index = %x \n", p.l1_block.is_valid, p.l1_block.is_table,
-                    p.l1_block.attr_index);
-            dprintf(" NS = %x AP = %x SH = %x AF = %x nG = %x \n", p.l1_block.NS, p.l1_block.AP, p.l1_block.SH,
-                    p.l1_block.AF, p.l1_block.nG);
+            dprintf("vaild = %x table = %x attr_index = %x \n", PTE_LOWATTR_READ_VALID(p), PTE_LOWATTR_READ_TABLE(p),
+                    PTE_LOWATTR_READ_ATTRINDEX(p));
+            dprintf(" NS = %x AP = %x SH = %x AF = %x nG = %x \n", PTE_LOWATTR_READ_NS(p), PTE_LOWATTR_READ_AP(p), PTE_LOWATTR_READ_SH(p),
+                    PTE_LOWATTR_READ_AF(p), PTE_LOWATTR_READ_NG(p));
 
-            dprintf("nT = %x pfn = %x GP = %x DBM = %x \n", p.l1_block.nT, p.l1_block.pfn, p.l1_block.GP,
-                    p.l1_block.DBM);
-            dprintf("contiguous = %x PXN = %x UXN = %x PBHA = %x \n", p.l2_block.Contiguous, p.l2_block.PXN,
-                    p.l2_block.UXN, p.l2_block.PBHA);
+            dprintf("nT = %x pfn = %x GP = %x DBM = %x \n", PTE_LOWATTR_READ_nT(p), pte_read_base(&p,PUD_SHIFT), PTE_UPATTR_READ_GP(p),
+                    PTE_UPATTR_READ_DBM(p));
+    
+            dprintf("contiguous = %x PXN = %x UXN = %x PBHA = %x \n", PTE_UPATTR_READ_Cont(p), PTE_UPATTR_READ_PXN(p),
+                    PTE_UPATTR_READ_UXN(p), PTE_UPATTR_READ_PBHA(p));
 
             break;
         case 2:
             dprintf("block represent 2M \n");
-            dprintf("vaild = %x table = %x attr_index = %x \n", p.l2_block.is_valid, p.l2_block.is_table,
-                    p.l2_block.attr_index);
-            dprintf(" NS = %x AP = %x SH = %x AF = %x nG = %x \n", p.l2_block.NS, p.l2_block.AP, p.l2_block.SH,
-                    p.l2_block.AF, p.l2_block.nG);
 
-            dprintf("nT = %x pfn = %x GP = %x DBM = %x \n", p.l2_block.nT, p.l2_block.pfn, p.l2_block.GP,
-                    p.l2_block.DBM);
-            dprintf("contiguous = %x PXN = %x UXN = %x PBHA = %x \n", p.l2_block.Contiguous, p.l2_block.PXN,
-                    p.l2_block.UXN, p.l2_block.PBHA);
+            dprintf("vaild = %x table = %x attr_index = %x \n", PTE_LOWATTR_READ_VALID(p), PTE_LOWATTR_READ_TABLE(p),
+                    PTE_LOWATTR_READ_ATTRINDEX(p));
+            dprintf(" NS = %x AP = %x SH = %x AF = %x nG = %x \n", PTE_LOWATTR_READ_NS(p), PTE_LOWATTR_READ_AP(p), PTE_LOWATTR_READ_SH(p),
+                    PTE_LOWATTR_READ_AF(p), PTE_LOWATTR_READ_NG(p));
+
+            dprintf("nT = %x pfn = %x GP = %x DBM = %x \n", PTE_LOWATTR_READ_nT(p), pte_read_base(&p,PMD_SHIFT), PTE_UPATTR_READ_GP(p),
+                    PTE_UPATTR_READ_DBM(p));
 
             break;
         case 3:
             dprintf("block/page represent 4K \n");
 
-            dprintf("vaild = %x page = %x attr_index = %x \n", p.l3_page.is_valid, p.l3_page.is_page,
-                    p.l3_page.attr_index);
-            dprintf(" NS = %x AP = %x SH = %x AF = %x nG = %x \n", p.l3_page.NS, p.l3_page.AP, p.l3_page.SH,
-                    p.l3_page.AF, p.l3_page.nG);
-            dprintf("pfn = %x DBM = %x \n", p.l3_page.pfn, p.l3_page.DBM);
-            dprintf("contiguous = %x PXN = %x UXN = %x PBHA = %x \n", p.l3_page.Contiguous, p.l3_page.PXN,
-                    p.l3_page.UXN, p.l3_page.PBHA);
+            dprintf("vaild = %x table = %x attr_index = %x \n", PTE_LOWATTR_READ_VALID(p), PTE_LOWATTR_READ_TABLE(p),
+                    PTE_LOWATTR_READ_ATTRINDEX(p));
+            dprintf(" NS = %x AP = %x SH = %x AF = %x nG = %x \n", PTE_LOWATTR_READ_NS(p), PTE_LOWATTR_READ_AP(p), PTE_LOWATTR_READ_SH(p),
+                    PTE_LOWATTR_READ_AF(p), PTE_LOWATTR_READ_NG(p));
+
+            dprintf("nT = %x pfn = %x GP = %x DBM = %x \n", PTE_LOWATTR_READ_nT(p), pte_read_base(&p,PAGE_SHIFT), PTE_UPATTR_READ_GP(p),
+                    PTE_UPATTR_READ_DBM(p));
             break;
+    
 
         default:
             dprintf("error level...\n");

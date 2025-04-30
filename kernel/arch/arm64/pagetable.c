@@ -26,7 +26,7 @@
 #include <uapi/addrspace.h>
 #include <uapi/errors.h>
 
-#define GET_PADDR_IN_PTE(entry) (((uint64_t)entry->table.next_table_addr) << PAGE_SHIFT)
+#define GET_PADDR_IN_PTE(entry) (((uint64_t)PTE_TABLE_READ_ADDR((*entry))) << PAGE_SHIFT)
 #define GET_NEXT_PTP(entry)     allocator_vbase(GET_PADDR_IN_PTE(entry))
 
 #define NORMAL_PTP (0)
@@ -59,8 +59,8 @@ int verify_va_to_pa(page_table_t *pgtbl, uint64_t va, uint64_t t_pa)
         dprintf("error va!cannot verify va to pa!\n");
         return ret;
     } else if (ret == BLOCK_PTP) {
-        pa = ((uint64_t)pte->l1_block.pfn) << L1_INDEX_SHIFT;
-        pa |= GET_VA_OFFSET_L1(va);
+        pa = pte_read_base(pte, PUD_SHIFT);
+        pa |= GET_VA_OFFSET_PUD(va);
         return t_pa == pa ? 0 : -1;
     }
 
@@ -70,8 +70,8 @@ int verify_va_to_pa(page_table_t *pgtbl, uint64_t va, uint64_t t_pa)
         dprintf("error va!cannot verify va to pa!\n");
         return ret;
     } else if (ret == BLOCK_PTP) {
-        pa = ((uint64_t)pte->l2_block.pfn) << L2_INDEX_SHIFT;
-        pa |= GET_VA_OFFSET_L2(va);
+        pa = pte_read_base(pte, PMD_SHIFT);
+        pa |= GET_VA_OFFSET_PMD(va);
         return t_pa == pa ? 0 : -1;
     }
 
@@ -82,8 +82,8 @@ int verify_va_to_pa(page_table_t *pgtbl, uint64_t va, uint64_t t_pa)
         return ret;
     }
 
-    pa = ((uint64_t)pte->l3_page.pfn) << L3_INDEX_SHIFT;
-    pa |= GET_VA_OFFSET_L3(va);
+    pa = pte_read_base(pte, PAGE_SHIFT);
+    pa |= GET_VA_OFFSET_PAGE(va);
 
     return t_pa == pa ? 0 : -1;
 }
@@ -105,8 +105,8 @@ uint64_t trans_va_into_pa(page_table_t *pgtbl, uint64_t va)
     if (ret < 0) {
         return 0;
     } else if (ret == BLOCK_PTP) {
-        pa = (pte->l1_block.pfn) << L1_INDEX_SHIFT;
-        pa |= GET_VA_OFFSET_L1(va);
+        pa = pte_read_base(pte, PUD_SHIFT);
+        pa |= GET_VA_OFFSET_PUD(va);
         return pa;
     }
 
@@ -115,8 +115,8 @@ uint64_t trans_va_into_pa(page_table_t *pgtbl, uint64_t va)
     if (ret < 0) {
         return 0;
     } else if (ret == BLOCK_PTP) {
-        pa = (pte->l2_block.pfn) << L2_INDEX_SHIFT;
-        pa |= GET_VA_OFFSET_L2(va);
+        pa = pte_read_base(pte, PMD_SHIFT);
+        pa |= GET_VA_OFFSET_PMD(va);
         return pa;
     }
 
@@ -126,8 +126,8 @@ uint64_t trans_va_into_pa(page_table_t *pgtbl, uint64_t va)
         return 0;
     }
 
-    pa = (pte->l3_page.pfn) << L3_INDEX_SHIFT;
-    pa |= GET_VA_OFFSET_L3(va);
+    pa = pte_read_base(pte, PAGE_SHIFT);
+    pa |= GET_VA_OFFSET_PAGE(va);
 
     return pa;
 }
@@ -140,8 +140,8 @@ unsigned long page_table_missing_pt(page_table_t *pd, unsigned long vbase, unsig
 int page_table_recycle(page_table_t *pd, int level)
 {
     for (int i = 0; i < PTP_ENTRIES; i++) {
-        if (pd->entry[i].table.is_valid && pd->entry[i].table.is_table) {
-            unsigned long next_pa = (pd->entry[i].table.next_table_addr) << PAGE_SHIFT;
+        if (PTE_LOWATTR_READ_VALID(pd->entry[i]) && PTE_LOWATTR_READ_TABLE(pd->entry[i])) {
+            unsigned long next_pa = pte_read_base(&pd->entry[i], PAGE_SHIFT);
             page_table_t *entry   = (page_table_t *)allocator_vbase(next_pa);
 
             if (level == 2) {
@@ -158,16 +158,16 @@ int page_table_recycle(page_table_t *pd, int level)
 void page_table_copy(page_table_t *des, page_table_t *src, int level)
 {
     for (int i = 0; i < PTP_ENTRIES; i++) {
-        if (src->entry[i].table.is_valid) {
-            if (src->entry[i].table.is_table) {
+        if (!IS_PTE_INVALID(src->entry[i])) {
+            if (IS_PTE_TABLE(src->entry[i])) {
                 pte_t pte     = src->entry[i];
                 void *new_ptp = allocator_alloc_block(PAGE_SIZE);
                 memset(new_ptp, 0, sizeof(page_table_t));
-                pte.table.next_table_addr = allocator_pbase((unsigned long)new_ptp) >> PAGE_SHIFT;
+                pte_write_base(&pte, allocator_pbase((unsigned long)new_ptp), PAGE_SHIFT);
                 des->entry[i]             = pte;
 
                 page_table_t *next_des    = (page_table_t *)new_ptp;
-                uint64_t      next_src_pa = (src->entry[i].table.next_table_addr) << PAGE_SHIFT;
+                uint64_t      next_src_pa = pte_read_base(&src->entry[i], PAGE_SHIFT);
                 page_table_t *next_src    = (page_table_t *)allocator_vbase(next_src_pa);
 
                 if (level < 2) {
@@ -176,7 +176,7 @@ void page_table_copy(page_table_t *des, page_table_t *src, int level)
                     memcpy(next_des, next_src, sizeof(page_table_t));
                 }
             } else {
-                des->entry[i].pte = src->entry[i].pte;
+                des->entry[i] = src->entry[i];
             }
         }
     }
@@ -290,7 +290,7 @@ int page_table_unmap(page_table_t *pg, uint64_t va, size_t len)
                 }
 
                 if (len >= block_level_size) {
-                    entry->pte    = 0x0;
+                    *entry    = 0x0;
                     do_unmap_size = block_level_size;
 
                 } else {
@@ -311,9 +311,9 @@ int page_table_unmap(page_table_t *pg, uint64_t va, size_t len)
         }
 
         if (!delete) {
-            size_t index = GET_L3_INDEX(va);
+            size_t index = GET_PAGE_INDEX(va);
             entry        = &(next_ptp->entry[index]);
-            entry->pte   = 0x0;
+            *entry   = 0x0;
             len -= PAGE_SIZE;
             va += PAGE_SIZE;
         }
@@ -325,29 +325,29 @@ uint64_t get_attr_from_pte(pte_t *pte)
 {
     uint64_t res_attr = 0x0;
 
-    if (!pte->l2_block.UXN) {
+    if (!PTE_UPATTR_READ_UXN(*pte)) {
         res_attr |= MAP_FLAG_EXECUTABLE;
         res_attr |= MAP_LEVEL_EL0;
     }
 
-    if (!pte->l2_block.PXN) {
+    if (!PTE_UPATTR_READ_PXN(*pte)) {
         res_attr |= MAP_FLAG_EXECUTABLE;
         res_attr |= MAP_LEVEL_EL1;
     }
 
-    res_attr |= pte->l2_block.AP;
+    res_attr |= PTE_LOWATTR_READ_AP(*pte);
 
-    if (pte->l2_block.SH) {
+    if (PTE_LOWATTR_READ_SH(*pte)) {
         res_attr |= MAP_FLAG_SHAREABLE;
     }
 
-    if (pte->l2_block.attr_index == DEVICE_MEMORY) {
+    if (PTE_LOWATTR_READ_ATTRINDEX(*pte) == DEVICE_MEMORY) {
         res_attr |= MAP_TYPE_DEVICE;
-    } else if (pte->l2_block.attr_index == NORMAL_MEMORY) {
+    } else if (PTE_LOWATTR_READ_ATTRINDEX(*pte) == NORMAL_MEMORY) {
         res_attr |= MAP_TYPE_RAM;
     }
 
-    if (!pte->l2_block.nG) {
+    if (!PTE_LOWATTR_READ_NG(*pte)) {
         res_attr |= MAP_FLAG_GLOBAL;
     }
 
@@ -379,7 +379,7 @@ int split_block_into_table(page_table_t *pgtbl, pte_t *cur_pte, uint64_t va, siz
 
     attr = get_attr_from_pte(cur_pte);
 
-    cur_pte->table.is_valid = 0x0;
+    PTE_LOWATTR_WRITE_VALID(*cur_pte, 0x0);
 
     scr_invalidate_tlb_all_el1();
 
@@ -416,36 +416,36 @@ static void set_page_table(uint64_t pgtbl)
 static int set_pte_flags(pte_t *entry, uint64_t attr, uint8_t level)
 {
     if (!(attr & MAP_FLAG_EXECUTABLE) && (attr & MAP_LEVEL_EL1)) {
-        entry->l3_page.PXN = AARCH64_PTE_PXN;
+        PTE_UPATTR_WRITE_PXN((*entry), AARCH64_PTE_PXN);
     } else if (!(attr & MAP_FLAG_EXECUTABLE) && (attr & MAP_LEVEL_EL0)) {
-        entry->l3_page.UXN = AARCH64_PTE_UXN;
+        PTE_UPATTR_WRITE_UXN(*entry, AARCH64_PTE_UXN);
     }
 
-    entry->l3_page.AP = attr & MAP_AP_MASK;
+    PTE_LOWATTR_WRITE_AP(*entry, attr & MAP_AP_MASK);
 
     if (attr & MAP_LEVEL_EL0) {
-        entry->l3_page.PXN = AARCH64_PTE_PXN;
+        PTE_UPATTR_WRITE_PXN(*entry, AARCH64_PTE_PXN);
     } else if (attr & MAP_LEVEL_EL1) {
-        entry->l3_page.UXN = AARCH64_PTE_UXN;
+        PTE_UPATTR_WRITE_UXN(*entry, AARCH64_PTE_UXN);
     }
 
     if (attr & MAP_FLAG_SHAREABLE) {
-        entry->l3_page.SH = INNER_SHAREABLE;
+        PTE_LOWATTR_WRITE_SH(*entry, INNER_SHAREABLE);
     }
 
     if (attr & MAP_TYPE_DEVICE) {
-        entry->l3_page.attr_index = DEVICE_MEMORY;
+        PTE_LOWATTR_WRITE_ATTRINDEX(*entry, DEVICE_MEMORY);
     } else if (attr & MAP_TYPE_RAM) {
-        entry->l3_page.attr_index = NORMAL_MEMORY;
+        PTE_LOWATTR_WRITE_ATTRINDEX(*entry, NORMAL_MEMORY);
     }
 
     if ((attr & MAP_FLAG_GLOBAL)) {
-        entry->l3_page.nG = AARCH64_PTE_GLOBAL;
+        PTE_LOWATTR_WRITE_NG(*entry, AARCH64_PTE_GLOBAL);
     } else {
-        entry->l3_page.nG = AARCH64_PTE_NGLOBAL;
+        PTE_LOWATTR_WRITE_NG(*entry, AARCH64_PTE_NGLOBAL);
     }
 
-    entry->l3_page.AF = AARCH64_PTE_AF_ACCESSED;
+    PTE_LOWATTR_WRITE_AF(*entry, AARCH64_PTE_AF_ACCESSED);
     return 0;
 }
 
@@ -468,16 +468,16 @@ int get_next_ptp(page_table_t *cur_ptp, uint8_t level, uint64_t va, page_table_t
 
     switch (level) {
         case 0:
-            index = GET_L0_INDEX(va);
+            index = GET_PGD_INDEX(va);
             break;
         case 1:
-            index = GET_L1_INDEX(va);
+            index = GET_PUD_INDEX(va);
             break;
         case 2:
-            index = GET_L2_INDEX(va);
+            index = GET_PMD_INDEX(va);
             break;
         case 3:
-            index = GET_L3_INDEX(va);
+            index = GET_PAGE_INDEX(va);
             break;
         default:
             dprintf("error index!\n");
@@ -485,7 +485,7 @@ int get_next_ptp(page_table_t *cur_ptp, uint8_t level, uint64_t va, page_table_t
     }
 
     entry = &(cur_ptp->entry[index]);
-    if (IS_PTE_INVALID(entry->pte)) {
+    if (IS_PTE_INVALID(*entry)) {
         if (alloc == false) {
             return -ENOMAPPING;
         } else {
@@ -502,18 +502,18 @@ int get_next_ptp(page_table_t *cur_ptp, uint8_t level, uint64_t va, page_table_t
             memset((void *)new_ptp, 0, PAGE_SIZE);
             new_ptp_paddr = allocator_pbase((uint64_t)new_ptp);
 
-            new_pte_val.pte                   = 0;
-            new_pte_val.table.is_valid        = 1;
-            new_pte_val.table.is_table        = 1;
-            new_pte_val.table.next_table_addr = new_ptp_paddr >> PAGE_SHIFT;
+            new_pte_val                   = 0;
+            PTE_LOWATTR_WRITE_VALID(new_pte_val, 1);
+            PTE_LOWATTR_WRITE_TABLE(new_pte_val, 1);
+            pte_write_base(&new_pte_val, new_ptp_paddr, TABLE_SHIFT);
 
-            entry->pte = new_pte_val.pte;
+            *entry = new_pte_val;
         }
     }
 
     *next_ptp = (page_table_t *)GET_NEXT_PTP(entry);
     *pte      = entry;
-    if (IS_PTE_TABLE(entry->pte)) {
+    if (IS_PTE_TABLE(*entry)) {
         return NORMAL_PTP;
     } else {
         return BLOCK_PTP;
@@ -538,25 +538,25 @@ static inline int map(page_table_t *pgtbl, uint64_t va, uint64_t pa, uint64_t le
 
     switch (set_level) {
         case 3:
-            pte                   = &(cur_ptp->entry[GET_L3_INDEX(va)]);
-            pte->pte              = 0;
-            pte->l3_page.is_valid = 1;
-            pte->l3_page.is_page  = 1;
-            pte->l3_page.pfn      = (pa) >> PAGE_SHIFT;
+            pte                   = &(cur_ptp->entry[GET_PAGE_INDEX(va)]);
+            *pte              = 0;
+            PTE_LOWATTR_WRITE_VALID(*pte, 1);
+            PTE_LOWATTR_WRITE_TABLE(*pte, 1);
+            pte_write_base(pte, pa, PAGE_SHIFT);
             set_pte_flags(pte, attr, set_level);
             break;
         case 2:
-            pte                    = &(cur_ptp->entry[GET_L2_INDEX(va)]);
-            pte->pte               = 0;
-            pte->l2_block.is_valid = 1;
-            pte->l2_block.pfn      = (pa) >> PMD_SHIFT;
+            pte                    = &(cur_ptp->entry[GET_PMD_INDEX(va)]);
+            *pte               = 0;
+            PTE_LOWATTR_WRITE_VALID(*pte, 1);
+            pte_write_base(pte, pa, PMD_SHIFT);
             set_pte_flags(pte, attr, set_level);
             break;
         case 1:
-            pte                    = &(cur_ptp->entry[GET_L1_INDEX(va)]);
-            pte->pte               = 0;
-            pte->l1_block.is_valid = 1;
-            pte->l1_block.pfn      = (pa) >> PUD_SHIFT;
+            pte                    = &(cur_ptp->entry[GET_PUD_INDEX(va)]);
+            *pte               = 0;
+            PTE_LOWATTR_WRITE_VALID(*pte, 1);
+            pte_write_base(pte, pa, PUD_SHIFT);
             set_pte_flags(pte, attr, set_level);
             break;
         default:
