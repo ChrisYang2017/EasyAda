@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -9,7 +9,6 @@
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PubL v2 for more details.
  */
-
 
 #include <core/schedule.h>
 #include <caps/addrspace.h>
@@ -103,6 +102,35 @@ void cap_cnode_init(capability_t *cap, capability_t *cnode, unsigned int guardle
     (void)cap_cnode_get(cap);
 }
 
+capability_t *cnode_cptr_lookup_l2(capability_t *cnode, unsigned long cptr, unsigned int bits)
+{
+    capability_t *ret = NULL;
+    unsigned int  guard;
+    unsigned int  index;
+    unsigned int  guardlen;
+    unsigned int  radix;
+
+    if ((cnode == NULL) || (cap_get_type(cnode) != CAP_CNODE)) {
+        return NULL;
+    }
+
+    guardlen = cap_cnode_get_guardlen(cnode);
+    radix    = cap_cnode_get_radix(cnode);
+
+    if ((guardlen + radix) <= bits) {
+        bits -= guardlen;
+        guard = (cptr >> bits) & lowbitsmask(guardlen);
+
+        bits -= radix;
+        index = (cptr >> bits) & lowbitsmask(radix);
+
+        if (guard == cap_cnode_get_guard(cnode)) {
+            ret = cap_cnode_get_obj(cnode) + index;
+        }
+    }
+    return ret;
+}
+
 capability_t *cnode_cptr_lookup(capability_t *cnode, unsigned long cptr, unsigned int bits)
 {
     capability_t *ret = NULL;
@@ -132,7 +160,7 @@ capability_t *cnode_cptr_lookup(capability_t *cnode, unsigned long cptr, unsigne
                 if (cap_get_type(ret) != CAP_CNODE) {
                     ret = NULL;
                 } else {
-                    ret = cnode_cptr_lookup(ret, cptr, bits);
+                    ret = cnode_cptr_lookup_l2(ret, cptr, bits);
                 }
             }
         }
