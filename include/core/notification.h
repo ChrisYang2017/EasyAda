@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -24,7 +24,7 @@
 
 typedef struct notification {
     object_t obj;
-    list_t   waiters;
+    list_t   waitlist;
     unsigned long private;
     uint8_t state;
     uint8_t count;

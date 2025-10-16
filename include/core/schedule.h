@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -17,6 +17,7 @@
 #include <arch/cpu.h>
 #include <stdlib/stdint.h>
 #include <core/task.h>
+#include <tools/list.h>
 
 #define ULONG_BITS          (sizeof(unsigned long) * 8)
 #define ULONG_LEFT_MOST_BIT (1UL << (ULONG_BITS - 1))
@@ -26,12 +27,14 @@
 #define ACTION_RUN_IDLE    ((tcb_t *)2)
 
 typedef struct schedule_data {
+    uint64_t   sched_us;
     spinlock_t lock;
     tcb_t     *pcurrent;
     tcb_t     *pidle;
 
     list_t readyqueue[CONFIG_MAX_PRIORITY * CONFIG_DOM_NUMBER];
     list_t pendqueue;
+    list_t s_blockqueue;
     list_t replenish_list;
 
     tcb_t *action;
@@ -45,10 +48,10 @@ typedef struct schedule_data {
 #endif
 } schedule_data_t;
 
+extern schedule_data_t sd[CONFIG_SMP_CORES];
+
 static inline tcb_t *current(void)
 {
-    extern schedule_data_t sd[];
-
 #ifdef CONFIG_ENABLE_SMP
     return sd[current_cpu()].pcurrent;
 #else
@@ -58,7 +61,6 @@ static inline tcb_t *current(void)
 
 static inline schedule_data_t *get_schedule_data(unsigned int core_id)
 {
-    extern schedule_data_t sd[];
     assert(core_id < CONFIG_SMP_CORES);
 
     return sd + core_id;
@@ -66,7 +68,6 @@ static inline schedule_data_t *get_schedule_data(unsigned int core_id)
 
 static inline schedule_data_t *current_schedule_data(void)
 {
-    extern schedule_data_t sd[];
 #ifdef CONFIG_ENABLE_SMP
     return sd + current_cpu();
 #else
@@ -103,10 +104,22 @@ static inline int readyqueue_is_empty(const schedule_data_t *sd, dom_t dom)
 
     return bitmap_is_empty(sd, dom);
 }
+
 static inline int pendqueue_is_empty(schedule_data_t *sd)
 {
     return list_is_empty(&sd->pendqueue);
 }
+
+static inline schedule_data_t *get_task_scheduler(tcb_t *task)
+{
+    return sd + task_get_coreid(task);
+}
+
+static inline void set_schedule_action(schedule_data_t *sd, tcb_t *action)
+{
+    sd->action = action;
+}
+
 void schedule_run(tcb_t *task);
 
 void schedule_attach(tcb_t *task);
@@ -129,13 +142,22 @@ void schedule_yield(tcb_t *task);
 
 void schedule_exec_rr(tcb_t *task);
 
-void schedule_try_changeprior(tcb_t* target, int newprior);
+void schedule_try_changeprior(tcb_t *target, int newprior);
 
 void task_enque(schedule_data_t *sd, tcb_t *task);
 
 void schedule_exec_repl(const schedule_data_t *sd);
 void schedule_exec_sched_sporadic(tcb_t *task);
 void repl_clear_by_task(tcb_t *task);
+
+void schedule_attach_ready(tcb_t *task);
+void schedule_attach_sleep(tcb_t *task, uint64_t us);
+void schedule_detach_block(tcb_t *task);
+void schedule_attach_block(tcb_t *task, void *ptr, res_type_t type);
+
+void schedule_change_task_priority(tcb_t *task, int32_t new_priority);
+
+void schedule_task_migrate(tcb_t *task, uint32_t core_id);
 
 #ifdef CONFIG_KERNEL_MCS
 long                 check_critical_point(schedule_data_t *sd);

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -15,18 +15,18 @@
 
 #include <plat/config.h>
 #include <arch/context.h>
-
 #include <core/timer.h>
+#include <core/domain.h>
 #include <core/domain.h>
 #include <core/addrspace.h>
 #include <core/endpoint.h>
 #include <core/object.h>
-
 #include <tools/list.h>
 #include <stdlib/string.h>
 #include <caps/capability.h>
 #include <uapi/ipcbuffer.h>
 #include <tools/nolibc.h>
+#include <core/resource.h>
 
 #define IPI_TASK_EMPTY ((tcb_t *)0)
 
@@ -35,9 +35,14 @@
 
 #define TCB_MAGIC (0x6D746362U)
 
-#define TASK_READY   (0x0000)
-#define TASK_SLEEP   (0x0001)
-#define TASK_BLOCKED (0x0002)
+#define TASK_RUNNING       (0x0000)
+#define TASK_READY         (0x0001)
+#define TASK_BLOCKED       (0x0002)
+#define TASK_DEAD          (0x0004)
+#define TASK_SLEEP         (0x0010)
+#define TASK_SLEEP_BLOCKED ((TASK_SLEEP | TASK_BLOCKED))
+
+#define TASK_ACT_CALL (0x0010)
 
 #define TASK_INACTIVE    (0x8001)
 #define TASK_IDLE        (0x8002)
@@ -57,9 +62,11 @@
 #define PTHREAD_KEY_2NDLEVEL_SIZE 32
 #define PTHREAD_KEY_1STLEVEL_SIZE ((PTHREAD_KEYS_MAX + PTHREAD_KEY_2NDLEVEL_SIZE - 1) / PTHREAD_KEY_2NDLEVEL_SIZE)
 
-#define SCHED_FIFO     1        /* FIFO scheduling policy */
-#define SCHED_RR       2        /* RR scheduling policy */
-#define SCHED_SPORADIC 3        /* SPORADIC scheduling policy */
+#define SCHED_FIFO     1 /* FIFO scheduling policy */
+#define SCHED_RR       2 /* RR scheduling policy */
+#define SCHED_SPORADIC 3 /* SPORADIC scheduling policy */
+
+#define TASK_OCCUR_ERROR 0xFFFFFFFFFFFFFFFFUL    ///< constant representing an error state or invalid task
 
 typedef struct timeslice_s {
     time_t       readytime;
@@ -96,9 +103,9 @@ struct space_struct {
 };
 
 typedef struct replenish {
-    list_t t_sched_list;       ///< list, link to sheduler
-    tcb_t      *t_task;             ///< task information
-    uint64_t    t_repl_time;        ///< replenishment time (us)
+    list_t   t_sched_list;    ///< list, link to sheduler
+    tcb_t   *t_task;          ///< task information
+    uint64_t t_repl_time;     ///< replenishment time (us)
 } replenish_t;
 
 typedef struct sporadic_param {
@@ -110,9 +117,8 @@ typedef struct sporadic_param {
 typedef struct task_control_block {
     uint32_t magic;
     uint32_t id;
+    uint32_t core_id;
     uint32_t affinity;
-    uint32_t cpu_set;
-
     uint32_t type;
 #ifdef CONFIG_KERNEL_MCS
 
@@ -127,25 +133,25 @@ typedef struct task_control_block {
 
     cptr_t cptr;
 
-    void*         lock;
+    void         *lock;
     unsigned char locktype;
-    uint32_t priority;
-    int32_t  orig_priority;
-    uint32_t maxpriority;
+    uint32_t      priority;
+    int32_t       orig_priority;
+    uint32_t      maxpriority;
 
-    int32_t  ss_low_priority;
-    int32_t  ss_init_budget;
-    uint64_t ss_repl_period;
-    int32_t  ss_max_repl;
-    int32_t  repl_count;
-    uint64_t curr_budget;
-    uint64_t activation_time;
+    int32_t          ss_low_priority;
+    int32_t          ss_init_budget;
+    uint64_t         ss_repl_period;
+    int32_t          ss_max_repl;
+    int32_t          repl_count;
+    uint64_t         curr_budget;
+    uint64_t         activation_time;
     struct replenish replenish;
 
     int32_t sched_policy;
 
-    void* cond;
-    void* cond_mutex;
+    void *cond;
+    void *cond_mutex;
 
     void *ipcbuffer;
 
@@ -156,11 +162,18 @@ typedef struct task_control_block {
     endpoint_t *faulthandler;
     int         currentfault;
 
+    list_t      waitlist;
+    list_t      sleeplist;
+    list_t      runlist;
+    list_t      holdlist;      // hold a linked list of resources
+    list_t      mutexlist;     // a linked list of held mutexes
+    resource_t *t_blockres;    // pointer to blocking resource
+    resource_t  t_res;         // blocking resource
+
     endpoint_t *calledep;
     list_t      callernode;
     list_t      callers;
 
-    list_t runlist;
     list_t semlist;
     char   name[24];
 
@@ -191,7 +204,6 @@ typedef struct task_control_block {
     void **specific[PTHREAD_KEY_1STLEVEL_SIZE];
 
     struct pthread_cleanup_buffer *cleanup;
-
 } DEFAULT_ALINMENT tcb_t;
 
 static inline bool tcb_is_valid(tcb_t *tcb)
@@ -224,6 +236,16 @@ static inline uint32_t task_get_affinity(tcb_t *task)
 static inline void task_set_affinity(tcb_t *task, uint32_t affinity)
 {
     task->affinity = affinity;
+}
+
+static inline uint32_t task_get_coreid(tcb_t *task)
+{
+    return task->core_id;
+}
+
+static inline void task_set_coreid(tcb_t *task, uint32_t coreid)
+{
+    task->core_id = coreid;
 }
 
 static inline void task_set_state(tcb_t *tcb, uint32_t state)
@@ -358,6 +380,11 @@ static inline void task_set_readytime(tcb_t *tcb, time_t ready)
 {
     tcb->timeslice.readytime = ready;
 }
+static inline uint64_t task_get_readytime(const tcb_t *task)
+{
+    return task->timeslice.readytime.time;
+}
+
 static inline void task_prepare_exit(tcb_t *task)
 {
     context_prepare_exit(task_get_context(task));
@@ -451,5 +478,33 @@ static inline void task_set_activation_time(tcb_t *task, uint64_t value)
 {
     task->activation_time = value;
 }
+
+static inline list_t *task_get_runlist(tcb_t *task)
+{
+    return &task->runlist;
+}
+
+static bool task_is_timeout(const tcb_t *task)
+{
+    if ((task_get_readytime(task) - get_current_tick() - 1ULL) > (UINT64_MAX >> 1)) {
+        return true;
+    }
+
+    return false;
+}
+
+static inline uint64_t task_get_aid(const tcb_t *task)
+{
+    return task->addrspace.aid;
+}
+
+static inline uint32_t affinity_cpu(uint32_t m)
+{
+    return (uint32_t)(1UL << m);
+}
+
+uint64_t task_get_remaining_delay(const tcb_t *task);
+
+int task_cap_migrate(capability_t *cap, uintptr_t m0);
 
 #endif

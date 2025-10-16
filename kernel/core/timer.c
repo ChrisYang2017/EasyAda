@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -51,7 +51,7 @@ void timer_handler(void)
     }
 #endif
 
-    schedule_data_t *sd = get_schedule_data(task_get_affinity(current()));
+    schedule_data_t *sd = get_schedule_data(task_get_coreid(current()));
     if (FULL(usage)) {
         char c;
         GET(usage, c);
@@ -94,7 +94,6 @@ void timer_handler(void)
     pt_ack_int();
 
     schedule_wakeup(time_data->boottime.time);
-
 
     tcb_t *cur = current();
     if (cur->sched_policy == SCHED_RR) {

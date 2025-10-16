@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -9,7 +9,6 @@
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PubL v2 for more details.
  */
-
 
 #include <arch/scr.h>
 #include <core/dprintf.h>
@@ -21,6 +20,7 @@
 #include <caps/task.h>
 #include <uapi/errors.h>
 #include <uapi/ipcops.h>
+#include <libc/errno.h>
 
 #define UID_TEST
 
@@ -64,15 +64,14 @@ static int handle_config(capability_t *cap, unsigned int msglen, unsigned long e
 {
     tcb_t *task = cap_task_get_obj(cap);
 
-    unsigned long *args     = ipcbuffer_get_msgs(task_get_ipcbuffer(current()));
-    unsigned long  stack    = args[2];
-    unsigned long  stacklen = args[3];
-    const char    *name     = (const char *)args[8];
-    unsigned int   cpu_set  = args[9];
-    unsigned int   sched_policy  = args[10];
-
-    unsigned long maxpriority = task_get_maxpriority(current());
-    unsigned long priority    = (args[4] < maxpriority) ? maxpriority : args[4];
+    unsigned long *args         = ipcbuffer_get_msgs(task_get_ipcbuffer(current()));
+    unsigned long  stack        = args[2];
+    unsigned long  stacklen     = args[3];
+    const char    *name         = (const char *)args[8];
+    unsigned int   affinity     = args[9];
+    unsigned int   sched_policy = args[10];
+    unsigned long  maxpriority  = task_get_maxpriority(current());
+    unsigned long  priority     = (args[4] < maxpriority) ? maxpriority : args[4];
 
     unsigned int timeslice = args[5];
 
@@ -93,35 +92,37 @@ static int handle_config(capability_t *cap, unsigned int msglen, unsigned long e
     }
     task_set_sched_policy(task, sched_policy);
     task_set_priority(task, priority);
-    task_set_orig_priority(task,priority);
+    task_set_orig_priority(task, priority);
     task_set_maxpriority(task, maxpriority);
     task_set_timeslice(task, timeslice);
-    task_set_affinity(task, 0);
+    task_set_coreid(task, 0);
+    task_set_affinity(task, affinity);
     task_set_domain(task, 0);
-    task->cpu_set = cpu_set;
-    if(sched_policy == SCHED_SPORADIC) {
-        sporadic_param_t *param = (sporadic_param_t*)args[6];
-        task->ss_low_priority  = param->ss_low_priority;
-        task->ss_repl_period = param->ss_repl_period;
-        task->ss_init_budget   = param->ss_init_budget;
-        task->curr_budget = task->ss_init_budget;
-        task->activation_time = timer_current().time;
+
+    if (sched_policy == SCHED_SPORADIC) {
+        sporadic_param_t *param = (sporadic_param_t *)args[6];
+        task->ss_low_priority   = param->ss_low_priority;
+        task->ss_repl_period    = param->ss_repl_period;
+        task->ss_init_budget    = param->ss_init_budget;
+        task->curr_budget       = task->ss_init_budget;
+        task->activation_time   = timer_current().time;
     }
 
 #ifdef CONFIG_ENABLE_SMP
-    if (task->cpu_set == AFFINITY_CPU3) {
-        task->affinity = 3;
-    } else if (task->cpu_set == AFFINITY_CPU2) {
-        task->affinity = 2;
-    } else if (task->cpu_set == AFFINITY_CPU1) {
-        task->affinity = 1;
-    } else if (task->cpu_set == AFFINITY_CPU0) {
-        task->affinity = 0;
+    if (affinity == AFFINITY_CPU3) {
+        task_set_coreid(task, 3);
+    } else if (affinity == AFFINITY_CPU2) {
+        task_set_coreid(task, 2);
+    } else if (affinity == AFFINITY_CPU1) {
+        task_set_coreid(task, 1);
+    } else if (affinity == AFFINITY_CPU0) {
+        task_set_coreid(task, 0);
     } else {
-        task->affinity = 0;
+        task_set_coreid(task, 0);
     }
 #else
-    task->affinity = 0;
+    task_set_affinity(task, 1);
+    task_set_coreid(task, 0);
 #endif
 
     unsigned long elf = args[7];
@@ -572,6 +573,10 @@ void cap_task_dispatcher(capability_t *cap, unsigned long tag, unsigned long m0,
 
         case CAP_THREAD_GETEGID:
             task_set_retcode(current(), current()->egid);
+            break;
+
+        case CAP_THREAD_MIGRATE:
+            task_set_retcode(current(), task_cap_migrate(cap, m0));
             break;
 
         case CAP_SET_ELF_HEAP: {

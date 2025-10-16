@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -9,7 +9,6 @@
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PubL v2 for more details.
  */
-
 
 #include <tools/list.h>
 #include <tools/macros.h>
@@ -27,7 +26,7 @@
 
 void endpoint_init(endpoint_t *ep)
 {
-    list_init(&ep->waiters);
+    list_init(&ep->waitlist);
     ep->state  = EP_IDLE;
     ep->server = NULL;
     object_init(&ep->obj);
@@ -36,7 +35,7 @@ void endpoint_init(endpoint_t *ep)
 static void endpoint_enque(endpoint_t *ep, tcb_t *task)
 {
     tcb_t  *cur;
-    list_t *pos = &ep->waiters;
+    list_t *pos = &ep->waitlist;
 
     schedule_detach(task);
 
@@ -44,7 +43,7 @@ static void endpoint_enque(endpoint_t *ep, tcb_t *task)
         task_set_state(task, TASK_BLOCKED);
     }
 
-    list_foreach(cur, &ep->waiters, tcb_t, runlist)
+    list_foreach(cur, &ep->waitlist, tcb_t, runlist)
     {
         if (cur->priority > task->priority) {
             pos = cur->runlist.prev;
@@ -104,9 +103,9 @@ void endpoint_send(endpoint_t *ep, unsigned int tag, unsigned long m0, unsigned 
             return;
 
         case EP_RECV:
-            receiver = container_of(ep->waiters.next, tcb_t, runlist);
+            receiver = container_of(ep->waitlist.next, tcb_t, runlist);
             endpoint_deque(receiver);
-            if (list_is_empty(&ep->waiters)) {
+            if (list_is_empty(&ep->waitlist)) {
                 ep->state = EP_IDLE;
             }
             break;
@@ -156,7 +155,7 @@ void endpoint_receive(endpoint_t *ep, unsigned int tag, tcb_t *receiver)
             break;
 
         case EP_SEND:
-            sender = container_of(ep->waiters.next, tcb_t, runlist);
+            sender = container_of(ep->waitlist.next, tcb_t, runlist);
             endpoint_deque(sender);
 
             ipcbuffer_full_transfer(receiver, sender);
@@ -177,7 +176,7 @@ void endpoint_receive(endpoint_t *ep, unsigned int tag, tcb_t *receiver)
 
             task_set_retcode(receiver, ESUCCESS);
 
-            if (list_is_empty(&ep->waiters)) {
+            if (list_is_empty(&ep->waitlist)) {
                 ep->state = EP_IDLE;
             }
             break;
@@ -241,8 +240,8 @@ void endpoint_cancel(endpoint_t *ep)
 {
     tcb_t *waiter;
 
-    while (!list_is_empty(&ep->waiters)) {
-        waiter = container_of(ep->waiters.next, tcb_t, runlist);
+    while (!list_is_empty(&ep->waitlist)) {
+        waiter = container_of(ep->waitlist.next, tcb_t, runlist);
         endpoint_deque(waiter);
         task_clear_flags(waiter, TASK_FBIT_CALL);
         task_set_retcode(waiter, ERR_TO_RETCODE(-ECANCELED));
@@ -271,7 +270,7 @@ void endpoint_clean_callers(tcb_t *tsk)
 
 void endpoint_bind(endpoint_t *ep, tcb_t *tsk)
 {
-    tcb_t *sender = container_of(ep->waiters.next, tcb_t, runlist);
+    tcb_t *sender = container_of(ep->waitlist.next, tcb_t, runlist);
 
     tcb_get(tsk);
     ep->server = tsk;

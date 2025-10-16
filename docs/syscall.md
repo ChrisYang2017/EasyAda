@@ -888,6 +888,21 @@
 |系统调用号|enum|CAP_THREAD
 |标签|enum|CAP_THREAD_GETEGID
 
+### CAP_THREAD_MIGRATE
+
+#### 功能描述
+
+任务迁移
+
+将一个任务迁移到新的调度器
+
+#### 接口参数
+
+|名称|类型|可能范围或enum
+|-|-|-
+|系统调用号|enum|CAP_THREAD
+|标签|enum|CAP_THREAD_MIGRATE
+
 ### CAP_SET_ELF_HEAP
 
 #### 功能描述

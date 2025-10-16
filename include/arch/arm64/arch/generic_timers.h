@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -78,6 +78,8 @@ static inline uint64_t pt_get_left(void)
 uint32_t           pt_set_next(uint64_t us_time);
 extern void        gpt_init(void);
 void               boottime_calculate(void);
+uint64_t           get_current_tick(void);
+uint64_t           get_current_us(void);
 static inline void pt_init(void)
 {
     extern void irq_setup_handler(unsigned int irq, handler_t handler);

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -13,9 +13,8 @@
 #ifndef KS_STDDEF_H
 #define KS_STDDEF_H
 
-
 typedef char bool;
-typedef unsigned int size_t;
+typedef unsigned long size_t;
 
 #ifndef bool
 #define true  (1)

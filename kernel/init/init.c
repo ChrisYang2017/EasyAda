@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -52,18 +52,19 @@ cptr_t init_cptr_make(unsigned long guard, unsigned int guard_len, unsigned int 
 }
 tcb_t *create_idle_task(void)
 {
-    unsigned int         coreid = current_cpu();
+    unsigned int coreid = current_cpu();
 #ifdef CONFIG_KERNEL_MCS
     static char task_idle_sc[256 * CONFIG_SMP_CORES];
 #endif
 
     static tcb_t task_idle[CONFIG_SMP_CORES];
-    tcb_t       *pidle = task_idle + coreid;
-    void        *pstack = (void*)CONFIG_IDLESTACK_ADDR;
+    tcb_t       *pidle  = task_idle + coreid;
+    void        *pstack = (void *)CONFIG_IDLESTACK_ADDR;
 
     task_init(pidle, TTYPE_USER);
     tcb_get(pidle);
-    task_set_affinity(pidle, current_cpu());
+    task_set_coreid(pidle, current_cpu());
+    task_set_affinity(pidle, affinity_cpu(current_cpu()));
     task_set_stack(pidle, pstack, NULL, CONFIG_STACK_SIZE);
     task_set_state(pidle, TASK_IDLE);
     task_set_name(pidle, "idle");
@@ -90,12 +91,11 @@ tcb_t *create_idle_task(void)
 
 tcb_t *create_rootserver(uint64_t *initsect_v, uint64_t *initsect_f)
 {
-
 #ifdef CONFIG_KERNEL_MCS
     static char task_sc[256];
 #endif
 
-    void *pstack = get_rs_stack();
+    void *pstack        = get_rs_stack();
     void *ipcbuff       = get_rs_ipcbuffer();
     void *fault_handler = get_rs_faulthandler();
 
@@ -145,7 +145,8 @@ tcb_t *create_rootserver(uint64_t *initsect_v, uint64_t *initsect_f)
     task_set_priority(rootserver, CONFIG_PRIORITY_ROOTSERVER);
 #endif
     task_set_domain(rootserver, 0);
-    task_set_affinity(rootserver, 0);
+    task_set_coreid(rootserver, 0);
+    task_set_affinity(rootserver, affinity_cpu(0));
 
     endpoint_init((endpoint_t *)fault_handler);
     endpoint_get((endpoint_t *)fault_handler);
@@ -215,7 +216,7 @@ void init_kernel(void)
     dprintf("start init kernel!\n");
 
 #ifdef CONFIG_ENABLE_SMP
-    if(current_cpu() != 0) {
+    if (current_cpu() != 0) {
         init_secondary_core();
         return;
     }
