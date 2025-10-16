@@ -25,5 +25,6 @@ obj-y += fault.o
 obj-y += mutex.o
 obj-y += cond.o
 obj-y += mm.o
+obj-y += signal.o
 obj-y += resource.o
 obj-${CONFIG_ENABLE_SMP} += smp.o

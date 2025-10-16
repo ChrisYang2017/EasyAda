@@ -15,6 +15,7 @@
 
 #include <plat/config.h>
 #include <arch/context.h>
+#include <core/signal_common.h>
 #include <core/timer.h>
 #include <core/domain.h>
 #include <core/domain.h>
@@ -204,6 +205,7 @@ typedef struct task_control_block {
     void **specific[PTHREAD_KEY_1STLEVEL_SIZE];
 
     struct pthread_cleanup_buffer *cleanup;
+    sig_cb_t                       sig_info;
 } DEFAULT_ALINMENT tcb_t;
 
 static inline bool tcb_is_valid(tcb_t *tcb)
@@ -477,6 +479,11 @@ static inline uint64_t task_get_activation_time(const tcb_t *task)
 static inline void task_set_activation_time(tcb_t *task, uint64_t value)
 {
     task->activation_time = value;
+}
+
+static inline sig_cb_t *task_get_scb(tcb_t *task)
+{
+    return &task->sig_info;
 }
 
 static inline list_t *task_get_runlist(tcb_t *task)

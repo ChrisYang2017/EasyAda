@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -65,7 +65,7 @@ static inline int ram_check_range(capability_t *cap, unsigned long paddr, unsign
     return (paddr >= pb) && (size <= s) && (paddr + size <= pb + s);
 }
 
-static int handler_mkcap(unsigned long addr, unsigned int type, unsigned long targetslot)
+static int handler_mkcap(unsigned long addr, unsigned int type, unsigned long cptr)
 {
     capability_t       *slot    = NULL;
     const unsigned int *objsize = cap_get_capobj_size();
@@ -76,7 +76,7 @@ static int handler_mkcap(unsigned long addr, unsigned int type, unsigned long ta
         return ret;
     }
 
-    slot = cnode_cptr_lookup(task_get_cnode(current()), targetslot, sizeof(unsigned long) * 8);
+    slot = cnode_cptr_lookup(task_get_cnode(current()), cptr, sizeof(unsigned long) * 8);
     if (slot == NULL) {
         return ret;
     }
@@ -88,7 +88,7 @@ static int handler_mkcap(unsigned long addr, unsigned int type, unsigned long ta
 
     switch (type) {
         case CAP_THREAD:
-            task_set_cptr((tcb_t *)addr, targetslot);
+            task_set_cptr((tcb_t *)addr, cptr);
             task_init((tcb_t *)addr, TTYPE_USER);
             cap_task_init(slot, (tcb_t *)addr);
             ret = ESUCCESS;
@@ -107,6 +107,10 @@ static int handler_mkcap(unsigned long addr, unsigned int type, unsigned long ta
             break;
 
         case CAP_CNODE:
+            args = ipcbuffer_get_msgs(task_get_ipcbuffer(current()));
+            cap_cnode_init(slot, (capability_t *)addr, (unsigned int)(args[0]), (unsigned int)(args[1]),
+                           (unsigned int)(args[3]));
+            ret = ESUCCESS;
             break;
 
         case CAP_ADDRSPACE:
@@ -119,11 +123,11 @@ static int handler_mkcap(unsigned long addr, unsigned int type, unsigned long ta
             ret = ESUCCESS;
             break;
 
-	case CAP_COND:
-	    cond_init((cond_t *)addr);
-	    cap_cond_init(slot, (cond_t *)addr);
-	    ret = ESUCCESS;
-	    break;
+        case CAP_COND:
+            cond_init((cond_t *)addr);
+            cap_cond_init(slot, (cond_t *)addr);
+            ret = ESUCCESS;
+            break;
 
         default:
             break;

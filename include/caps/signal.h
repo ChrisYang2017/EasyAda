@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * easyAda is licensed under Mulan PubL v2.
+ * You can use this software according to the terms and conditions of the Mulan PubL v2.
+ * You may obtain a copy of Mulan PubL v2 at:
+ *          http://license.coscl.org.cn/MulanPubL-2.0
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PubL v2 for more details.
+ */
+
+#ifndef CAPS_SIGNAL_H
+#define CAPS_SIGNAL_H
+
+#include <core/signal.h>
+#include <caps/capability.h>
+
+void cap_signal_dispatcher(capability_t *cap, unsigned long tag, unsigned long m0, unsigned long m1, unsigned long m2,
+                           unsigned long m3, unsigned long m4, unsigned long m5);
+#endif
