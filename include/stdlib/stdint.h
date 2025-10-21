@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -79,6 +79,10 @@ typedef unsigned func_t;
 typedef unsigned printf_func_t;
 
 typedef char bool_t;
+
+#define UINT32_MAX (0XFFFFFFFFU)
+#define UINT64_MAX (0XFFFFFFFFFFFFFFFFULL)
+#define BIT(n)     (1UL << (n))
 
 #ifdef CONFIG_ARCH_32
 

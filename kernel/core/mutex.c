@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -24,7 +24,7 @@ void mutex_init(mutex_t *mutex, int sema)
 {
     assert(sema > 0);
     atomic_store(&mutex->lock, sema);
-    list_init(&mutex->wait_list);
+    list_init(&mutex->waitlist);
     if (sema != 1) {
         list_init(&mutex->ownerlist);
     }
@@ -43,7 +43,7 @@ void mutex_lock(mutex_t *mutex)
             tcb_get(current());
             schedule_detach(current());
             task_set_state(current(), TASK_BLOCKED);
-            list_append(&mutex->wait_list, &current()->runlist);
+            list_append(&mutex->waitlist, &current()->runlist);
         }
     } else if (atomic_compare_exchange(&mutex->lock, 1, 0) != 0) {
         mutex->owner = current();
@@ -52,7 +52,7 @@ void mutex_lock(mutex_t *mutex)
         tcb_get(current());
         schedule_detach(current());
         task_set_state(current(), TASK_BLOCKED);
-        list_append(&mutex->wait_list, &current()->runlist);
+        list_append(&mutex->waitlist, &current()->runlist);
     }
 }
 
@@ -74,9 +74,9 @@ void mutex_unlock(mutex_t *mutex)
 
     if (mutex->maxsem != 1) {
         if (atomic_put(&mutex->lock, mutex->maxsem) != 0) {
-            if (!list_is_empty(&mutex->wait_list)) {
+            if (!list_is_empty(&mutex->waitlist)) {
                 atomic_get(&mutex->lock);
-                wakeup = container_of(mutex->wait_list.next, tcb_t, runlist);
+                wakeup = container_of(mutex->waitlist.next, tcb_t, runlist);
                 list_remove(&wakeup->runlist);
                 task_set_state(wakeup, TASK_READY);
                 if (0 == tcb_put(wakeup)) {
@@ -91,9 +91,9 @@ void mutex_unlock(mutex_t *mutex)
             dprintf("post a full semaphore\r\n");
         }
     } else if (atomic_compare_exchange(&mutex->lock, 0, 1) == 0) {
-        if (!list_is_empty(&mutex->wait_list)) {
+        if (!list_is_empty(&mutex->waitlist)) {
             atomic_compare_exchange(&mutex->lock, 1, 0);
-            wakeup = container_of(mutex->wait_list.next, tcb_t, runlist);
+            wakeup = container_of(mutex->waitlist.next, tcb_t, runlist);
             list_remove(&wakeup->runlist);
             task_set_state(wakeup, TASK_READY);
             if (0 == tcb_put(wakeup)) {
@@ -157,4 +157,29 @@ unsigned long mutex_destroy(capability_t *cap, mutex_t *mutex)
     }
 
     return 0;
+}
+
+void mutex_force_wakeup(tcb_t *task, uint64_t retcode)
+{
+    mutex_t *mutex = (mutex_t *)task->t_blockres->s_ptr;
+    if (mutex == NULL) {
+        return;
+    }
+
+    schedule_detach_block(task);
+    task_set_retcode(task, retcode);
+}
+
+void task_exit_operate_mutex(tcb_t *task, resource_t *res)
+{
+    // not implemented
+
+    return;
+}
+
+int32_t mutex_lock_with_timeout(tcb_t *target_task, mutex_t *mutex, int64_t timeout)
+{
+    // not implemented
+
+    return ESUCCESS;
 }

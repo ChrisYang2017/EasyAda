@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -9,7 +9,6 @@
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PubL v2 for more details.
  */
-
 
 #include <tools/list.h>
 #include <tools/macros.h>
@@ -22,7 +21,7 @@
 
 void notification_init(notification_t *ntfn)
 {
-    list_init(&ntfn->waiters);
+    list_init(&ntfn->waitlist);
     notification_set_state(ntfn, NTFN_IDLE);
     notification_init_count(ntfn);
     object_init(&ntfn->obj);
@@ -35,7 +34,7 @@ static inline void notification_enque(notification_t *ntfn, tcb_t *task)
     schedule_detach(task);
 
     task_set_state(task, TASK_BLOCKED);
-    list_append(&ntfn->waiters, &task->runlist);
+    list_append(&ntfn->waitlist, &task->runlist);
 }
 
 static inline int notification_deque(tcb_t *task)
@@ -89,9 +88,9 @@ void notification_signal(notification_t *ntfn, tcb_t *sender)
             break;
 
         case NTFN_WAIT:
-            assert(!list_is_empty(&ntfn->waiters));
+            assert(!list_is_empty(&ntfn->waitlist));
 
-            receiver = container_of(ntfn->waiters.next, tcb_t, runlist); /* PRQA S 3432 */
+            receiver = container_of(ntfn->waitlist.next, tcb_t, runlist); /* PRQA S 3432 */
             if (notification_deque(receiver) == 0) {
                 return;
             }
@@ -99,7 +98,7 @@ void notification_signal(notification_t *ntfn, tcb_t *sender)
             task_set_retcode(receiver, ESUCCESS);
             schedule_attach(receiver);
 
-            if (list_is_empty(&ntfn->waiters)) {
+            if (list_is_empty(&ntfn->waitlist)) {
                 ntfn->state = NTFN_IDLE;
             }
             break;
@@ -114,8 +113,8 @@ void notification_cancel(notification_t *ntfn)
 {
     tcb_t *waiter;
 
-    while (list_is_empty(&ntfn->waiters)) {
-        waiter = container_of(ntfn->waiters.next, tcb_t, runlist); /* PRQA S 3432 */
+    while (list_is_empty(&ntfn->waitlist)) {
+        waiter = container_of(ntfn->waitlist.next, tcb_t, runlist); /* PRQA S 3432 */
         if (notification_deque(waiter) == 0) {
             continue;
         }

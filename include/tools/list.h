@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -15,10 +15,11 @@
 
 #include <tools/macros.h>
 
-#define LIST_INIT(li)            \
-    {                            \
-        .prev = &li, .next = &li \
-    }
+#define LIST_POISON1 ((void *)0x0)
+#define LIST_POISON2 ((void *)0x0)
+
+#define LIST_INIT(li) { .prev = &li, .next = &li }
+
 #define list_foreach(pos, head, type, member)                                        \
     for ((pos) = container_of((head)->next, type, member); &(pos)->member != (head); \
          (pos) = container_of((pos)->member.next, type, member))
@@ -63,9 +64,9 @@ static inline void list_append(list_t *head, list_t *node)
     assert(node != 0);
 
     head->prev->next = node;
-    node->prev = head->prev;
-    head->prev = node;
-    node->next = head;
+    node->prev       = head->prev;
+    head->prev       = node;
+    node->next       = head;
 }
 
 static inline void list_remove(list_t *node)
@@ -76,6 +77,15 @@ static inline void list_remove(list_t *node)
     node->prev->next = node->next;
 
     list_init(node);
+}
+
+static inline void list_del(list_t *node)
+{
+    node->next->prev = node->prev;
+    node->prev->next = node->next;
+
+    node->next = (list_t *)LIST_POISON1;
+    node->prev = (list_t *)LIST_POISON2;
 }
 
 static inline _Bool list_is_empty(list_t *head)
@@ -114,6 +124,14 @@ static inline int list_tryremove(list_t *head, list_t *node)
 
     list_init(node);
     return 1;
+}
+
+static inline void local_list_add(list_t *_new, list_t *prev, list_t *next)
+{
+    next->prev = _new;
+    _new->next = next;
+    _new->prev = prev;
+    prev->next = _new;
 }
 
 #define slist_push(top, obj)  \
@@ -166,5 +184,7 @@ static inline int slist_count(slist_t *top)
     }
     return rtn;
 }
+
+#define list_first_entry(ptr, type, member) container_of((ptr)->next, type, member)
 
 #endif

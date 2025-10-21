@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -26,6 +26,7 @@ typedef struct image_info {
 } image_info_t;
 
 typedef struct address_space {
+    unsigned long  aid;
     unsigned short asid;
     page_table_t  *pg;
     object_t       obj;
@@ -34,14 +35,14 @@ typedef struct address_space {
 extern image_info_t kernelinfo;
 extern image_info_t rootserverinfo;
 
-void          addrspace_recycle(addrspace_t *as);
-addrspace_t  *kernel_addrspace(void);
-addrspace_t  *user_addrspace(void);
-void prepare_addrspace(addrspace_t *as, const image_info_t *image, const region_t *ram, const region_t *dev,
-                                unsigned int iskernel_flag);
-void prepare_dmaram(addrspace_t *as, const region_t *ram);
-void          kernel_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f);
-void          rootserver_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f);
+void         addrspace_recycle(addrspace_t *as);
+addrspace_t *kernel_addrspace(void);
+addrspace_t *user_addrspace(void);
+void         prepare_addrspace(addrspace_t *as, const image_info_t *image, const region_t *ram, const region_t *dev,
+                               unsigned int iskernel_flag);
+void         prepare_dmaram(addrspace_t *as, const region_t *ram);
+void         kernel_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f);
+void         rootserver_addrspace_init(uint64_t *initsect_v, uint64_t *initsect_f);
 
 void kernel_addrspace_active(void);
 void user_addrspace_active(void);
