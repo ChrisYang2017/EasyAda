@@ -21,6 +21,7 @@
 #include <core/mutex.h>
 #include <core/cond.h>
 #include <core/notification.h>
+#include <core/signal.h>
 #include <uapi/errors.h>
 
 /**
@@ -156,6 +157,9 @@ void resource_attach_waitlist(resource_t *res, void *ptr)
         case RESOURCE_ENDPONIT:
             ep_waitlist_add_resource(res, ptr);
             break;
+        case RESOURCE_SIG:
+            list_append(&res->s_list, &((sig_list_t *)ptr)->waitlist);
+            break;
         default:
             // default is empty
             break;
@@ -195,7 +199,7 @@ void resource_timeout_wake(tcb_t *task)
             cond_force_wakeup(task, ETIMEDOUT);
             break;
         case RESOURCE_SIG:
-            //sig_timeout_wake(task);//hujike
+            sig_timeout_wake(task);
             break;
         default:
             // default is empty

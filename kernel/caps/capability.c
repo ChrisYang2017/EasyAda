@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -9,7 +9,6 @@
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PubL v2 for more details.
  */
-
 
 #include <plat/config.h>
 #include <stdlib/assert.h>
@@ -21,6 +20,7 @@
 #include <core/notification.h>
 #include <core/schedule.h>
 #include <core/task.h>
+#include <caps/signal.h>
 #include <caps/mutex.h>
 #include <caps/cond.h>
 #include <caps/addrspace.h>
@@ -65,6 +65,7 @@ const cap_dispatcher_t capdispatchers[] = {
     [CAP_ADDRSPACE]   = NULL,
     [CAP_MUTEX]       = cap_mutex_dispatcher,
     [CAP_COND]        = cap_cond_dispatcher,
+    [CAP_SIGNAL]      = cap_signal_dispatcher,
 #ifdef CONFIG_FORWARD_SMC
     [CAP_ARMSMC] = cap_armsmc_dispatcher,
 #endif

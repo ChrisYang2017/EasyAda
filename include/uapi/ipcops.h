@@ -13,6 +13,8 @@
 #ifndef __UAPI_IPCOPS_H__
 #define __UAPI_IPCOPS_H__
 
+#include <stdlib/stdint.h>
+
 enum cap_ntfn_operation { CAP_NTFN_OP_WAIT, CAP_NTFN_OP_SIGNAL, CAP_NTFN_OP_CANCEL };
 
 enum cap_ep_operation {
@@ -20,10 +22,7 @@ enum cap_ep_operation {
     CAP_EP_OP_RECV,
     CAP_EP_OP_CALL,
     CAP_EP_OP_REPLY,
-    CAP_EP_OP_REPLY_WAIT,
     CAP_EP_OP_CANCEL,
-    CAP_EP_OP_BIND,
-    CAP_EP_OP_UNBIND,
 };
 
 enum cap_irq_operation { CAP_IRQ_OP_GET, CAP_IRQ_OP_PUT, CAP_IRQ_OP_WAIT, CAP_IRQ_OP_ACK, CAP_IRQ_OP_ACK_WAIT };
@@ -81,5 +80,20 @@ enum cap_cond_operation {
     CAP_COND_OP_BROADCAST,
     CAP_COND_OP_DESTROY,
 };
+
+typedef struct {
+    int32_t       sig_num;        ///< signal number
+    cptr_t        cptr;           ///< cptr
+    uintptr_t     common_func;    ///< the common functions related to signal handling
+    int32_t       how;            ///< method of signal handling
+    uint64_t     *set;            ///< pointer to a signal set to be modified
+    uint64_t     *old_set;        ///< pointer to store the old signal set
+    uint64_t      timeout;        ///< timeout value
+    uintptr_t    *info;           ///< pointer to additional information or data
+    uint8_t       ignore;         ///< ignore signal flag
+    uint32_t      sender_pid;     ///< signal sender pid
+    union sigval *sigvalue;       ///< signal value
+    int32_t       si_code;        ///< signal code
+} op_signal_param_t;
 
 #endif

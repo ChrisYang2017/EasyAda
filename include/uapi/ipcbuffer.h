@@ -17,6 +17,10 @@
 #include <stdlib/stddef.h>
 #include <stdlib/stdint.h>
 
+#include <plat/config.h>
+#include <stdlib/stddef.h>
+#include <stdlib/stdint.h>
+
 #include "bootinfo.h"
 #include "fault.h"
 
