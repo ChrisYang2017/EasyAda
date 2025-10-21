@@ -1,5 +1,5 @@
 #[[
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -27,14 +27,15 @@ add_sources(
         ipi.c
         pagetable.c
         traps.c
-        scr.c 
+        scr.c
         interrupt_ctrl.c
+        psci.c
     ASMFILES
         tools.S
-        entry.S 
-        atomic.S 
-        exception.S 
-        smc.S 
+        entry.S
+        atomic.S
+        exception.S
+        smc.S
 )
 
 add_sources(
