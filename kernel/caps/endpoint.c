@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -17,6 +17,7 @@
 #include <uapi/errors.h>
 #include <uapi/ipcbuffer.h>
 #include <uapi/ipcops.h>
+#include <libc/errno.h>
 
 static inline void cap_ep_set_obj(capability_t *cap, endpoint_t *obj)
 {
@@ -48,44 +49,37 @@ void cap_ep_dispatcher(capability_t *cap, unsigned long tag, unsigned long m0, u
 {
     endpoint_t *ep = cap_ep_get_obj(cap);
 
-    switch (msgtag_get_op(tag)) {
-        case CAP_EP_OP_SEND:
-            tag = msgtag_set_id(tag, cap_ep_get_id(cap));
-            endpoint_send(ep, tag, m0, m1, m2, m3, m4, m5, current());
-            break;
+    if (spin_try_lock(&ep->lock)) {
+        switch (msgtag_get_op(tag)) {
+            case CAP_EP_OP_SEND:
+                tag = msgtag_set_id(tag, cap_ep_get_id(cap));
+                endpoint_send(ep, tag, m0, m1, current());
+                break;
 
-        case CAP_EP_OP_RECV:
-            endpoint_receive(ep, tag, current());
-            break;
+            case CAP_EP_OP_RECV:
+                endpoint_receive(ep, tag, current());
+                break;
 
-        case CAP_EP_OP_CALL:
-            tag = msgtag_set_id(tag, cap_ep_get_id(cap));
-            endpoint_call(ep, tag, m0, m1, m2, m3, m4, m5, current());
-            break;
+            case CAP_EP_OP_CALL:
+                tag = msgtag_set_id(tag, cap_ep_get_id(cap));
+                endpoint_call(ep, tag, m0, m1, current());
+                break;
 
-        case CAP_EP_OP_REPLY:
-            endpoint_reply(ep, tag, m0, m1, m2, m3, m4, m5, current());
-            break;
+            case CAP_EP_OP_REPLY:
+                endpoint_reply(ep, tag, m0, m1, current());
+                break;
 
-        case CAP_EP_OP_REPLY_WAIT:
-            endpoint_reply_wait(ep, tag, m0, m1, m2, m3, m4, m5, current());
-            break;
+            case CAP_EP_OP_CANCEL:
+                endpoint_cancel(ep);
+                task_set_retcode(current(), ESUCCESS);
+                break;
 
-        case CAP_EP_OP_CANCEL:
-            endpoint_cancel(ep);
-            task_set_retcode(current(), ESUCCESS);
-            break;
-
-        case CAP_EP_OP_BIND:
-            endpoint_bind(ep, current());
-            break;
-
-        case CAP_EP_OP_UNBIND:
-            endpoint_unbind(ep, current());
-            break;
-
-        default:
-            task_set_retcode(current(), ERR_TO_RETCODE(-ENOSYS));
-            break;
+            default:
+                task_set_retcode(current(), ENOSYS);
+                break;
+        }
+        spin_unlock(&ep->lock);
+    } else {
+        task_set_retcode(current(), EISCONN);
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -13,36 +13,43 @@
 #ifndef __UAPI_IPC_BUFFER_H__
 #define __UAPI_IPC_BUFFER_H__
 
+#include <plat/config.h>
+#include <stdlib/stddef.h>
+#include <stdlib/stdint.h>
+
 #include "bootinfo.h"
 #include "fault.h"
 
+#define OS_ALIGNED(x) __attribute__((aligned(x)))
+
 #define IPC_MAX_MSGWORDS (256)
 
-typedef union ip_ipcbuffer {
-    bootinfo_t bi;
+#define UTCB_MAGIC (0x21768613)    // "utcb"
 
-    struct m_msgs {
-        unsigned long cptr;
+typedef struct ipcbuffer {
+    size_t tag;
+    // valid message words
+    // the first 2 words of msgs will be transferred through registers
+    size_t msgs[IPC_MAX_MSGWORDS];
 
-        unsigned long tag;
+    int32_t  errcode;               // errno
+    uint64_t ep_sender_aid;         // ep发送者的进程指数
+    cptr_t   ep_sender_cptr;        // ep发送者的线程
+    uint64_t retval;                // 加入其他线程后的返回值
+    void *(*user_entry)(void *);    // The actual entry of the user
+} OS_ALIGNED(sizeof(uint64_t) * 2) ipcbuffer_t;
 
-        unsigned long msgs[IPC_MAX_MSGWORDS];
-
-        fault_backup_t backup;
-    } msgs;
-} ipcbuffer_t;
-
-static inline unsigned long msgtag_get_len(unsigned long tag)
+static inline uint64_t msgtag_get_len(uint64_t tag)
 {
-    return (tag >> 16) & 0x3ffUL;
+    return (tag >> 16) & 0xffUL;
 }
 
-static inline unsigned long msgtag_get_info(unsigned long tag)
+static inline uint64_t msgtag_get_info(uint64_t tag)
 {
     return tag & 0xffffUL;
 }
 
-static inline unsigned long msgtag_set_info(unsigned long tag, unsigned short info)
+static inline uint64_t msgtag_set_info(uint64_t tag, uint16_t info)
 {
     tag &= ~(0xffffUL);
     tag |= info;
@@ -55,79 +62,73 @@ static inline unsigned long msgtag_set_info(unsigned long tag, unsigned short in
 #define msgtag_set_op(tag, op) msgtag_set_info(tag, op)
 #define msgtag_set_id(tag, op) msgtag_set_info(tag, op)
 
-static inline unsigned long msgtag_get_extra(unsigned long tag)
+static inline uint64_t msgtag_get_extra(uint64_t tag)
 {
-    return (tag >> 26) & 0x3fffffffffULL;
+    return (tag >> 24) & 0xffUL;
 }
 
-static inline unsigned long msgtag_set_extra(unsigned long tag, unsigned char extra)
+static inline uint64_t msgtag_set_extra(uint64_t tag, uint8_t extra)
 {
-    tag &= ~(0xfffffffffc000000ULL);
-    tag |= extra << 26;
+    tag &= ~(0xff000000UL);
+    tag |= extra << 24;
 
     return tag;
 }
 
-static inline unsigned long msgtag_make(unsigned char len, unsigned short id_op, unsigned char extra)
+#define TOLONGS(x) (((sizeof(x) + sizeof(size_t) - 1UL) / sizeof(size_t)) + 2UL)
+
+/*| (8bit) | (8bit) | (16bit) |*/
+/*| extra  | len    | id_op   |*/
+static inline uint64_t msgtag_make(uint8_t len, uint16_t id_op, uint8_t extra)
 {
-    return (extra << 26) | (len << 16) | id_op;
+    return (extra << 24) | (len << 16) | id_op;
 }
 
-static inline unsigned long *ipcbuffer_get_msgs(ipcbuffer_t *buf)
+/**
+ * @brief 从ipcbuffer获得系统调用传参地址，用于大部分情况的ipc传参
+ *        尽量不直接手动取偏移，ipc格式在uapi/ipcops.h里
+ * @param buf 指定ipcbuffer
+ */
+static inline void *ipcbuffer_get_op_struct(ipcbuffer_t *buf)
 {
-    return buf->msgs.msgs;
+    return buf->msgs + 2;
 }
 
-static inline void ipcbuffer_set_msgs(ipcbuffer_t *buf, unsigned int index, unsigned long value)
+static inline uint64_t *ipcbuffer_get_msgs(ipcbuffer_t *buf)
 {
-    buf->msgs.msgs[index] = value;
+    return buf->msgs;
 }
 
-static inline unsigned long ipcbuffer_get_cptr(ipcbuffer_t *buf)
+static inline void ipcbuffer_set_msgs(ipcbuffer_t *buf, uint32_t index, uint64_t value)
 {
-    return buf->msgs.cptr;
+    buf->msgs[index] = value;
 }
 
-static inline unsigned char ipcbuffer_get_msglen(ipcbuffer_t *buf)
+static inline uint8_t ipcbuffer_get_msglen(ipcbuffer_t *buf)
 {
-    return msgtag_get_len(buf->msgs.tag);
+    return msgtag_get_len(buf->tag);
 }
 
-static inline unsigned short ipcbuffer_get_id(ipcbuffer_t *buf)
+static inline uint16_t ipcbuffer_get_id(ipcbuffer_t *buf)
 {
-    return msgtag_get_id(buf->msgs.tag);
+    return msgtag_get_id(buf->tag);
 }
 
-static inline unsigned long ipcbuffer_get_tag(ipcbuffer_t *buf)
+static inline uint64_t ipcbuffer_get_tag(ipcbuffer_t *buf)
 {
-    return buf->msgs.tag;
+    return buf->tag;
 }
 
-static inline void ipcbuffer_set_cptr(ipcbuffer_t *buf, unsigned long cptr)
+static inline void ipcbuffer_set_tag(ipcbuffer_t *buf, uint8_t msglen, uint16_t info, uint8_t extra)
 {
-    buf->msgs.cptr = cptr;
+    buf->tag = msgtag_make(msglen, info, extra);
 }
 
-static inline void ipcbuffer_set_tag(ipcbuffer_t *buf, unsigned char msglen, unsigned short info, unsigned char extra)
+static inline void ipcbuffer_save(ipcbuffer_t *buf, uint64_t tag, uint64_t m0, uint64_t m1)
 {
-    buf->msgs.tag = msgtag_make(msglen, info, extra);
+    buf->tag     = tag;
+    buf->msgs[0] = m0;
+    buf->msgs[1] = m1;
 }
-
-static inline void ipcbuffer_save(ipcbuffer_t *buf, unsigned long tag, unsigned long m0, unsigned long m1,
-                                  unsigned long m2, unsigned long m3, unsigned long m4, unsigned long m5)
-{
-    buf->msgs.tag     = tag;
-    buf->msgs.msgs[0] = m0;
-    buf->msgs.msgs[1] = m1;
-    buf->msgs.msgs[2] = m2;
-    buf->msgs.msgs[3] = m3;
-    buf->msgs.msgs[4] = m4;
-    buf->msgs.msgs[5] = m5;
-}
-
-void ipcbuffer_partial_transfer(void *_dst, void *_src, unsigned long tag);
-void ipcbuffer_regs_transfer(void *_dst, unsigned long tag, unsigned long m0, unsigned long m1, unsigned long m2,
-                             unsigned long m3, unsigned long m4, unsigned long m5);
-void ipcbuffer_full_transfer(void *_dst, void *_src);
 
 #endif

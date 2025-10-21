@@ -19,15 +19,15 @@
 
 #include <core/object.h>
 
-typedef struct endpoint {
-    object_t       obj;
-    list_t         waitlist;
-    void          *server;
-    unsigned short state;
-    unsigned short free;
-} DEFAULT_ALINMENT endpoint_t;
+typedef enum { EP_IDLE, EP_SEND, EP_RECV, EP_DIED } ep_state_t;
 
-enum ep_state { EP_IDLE = 0, EP_SEND, EP_RECV, EP_DIED };
+typedef struct endpoint {
+    object_t   obj;
+    list_t     waitlist;
+    ep_state_t state;
+    uint8_t    free;
+    spinlock_t lock;
+} DEFAULT_ALINMENT endpoint_t;
 
 static inline void endpoint_get(endpoint_t *ep)
 {
@@ -39,22 +39,15 @@ static inline void endpoint_put(endpoint_t *ep)
     object_put(&ep->obj, offset_of(endpoint_t, obj), sizeof(endpoint_t)); /* PRQA S 3200, 3432 */
 }
 
-struct task_control_block;
-typedef struct task_control_block tcb_t;
+void    endpoint_init(endpoint_t *ep);
+void    endpoint_send(endpoint_t *ep, uint64_t tag, uint64_t m0, uint64_t m1, void *_sender);
+void    endpoint_receive(endpoint_t *ep, uint64_t tag, void *receiver);
+void    endpoint_call(endpoint_t *ep, uint64_t tag, uint64_t m0, uint64_t m1, void *caller);
+int32_t endpoint_reply(endpoint_t *ep, uint64_t tag, uint64_t m0, uint64_t m1, void *replier);
+void    endpoint_cancel(endpoint_t *ep);
+void    endpoint_clean_callers(void *tsk);
 
-void endpoint_init(endpoint_t *ep);
-void endpoint_send(endpoint_t *ep, unsigned int tag, unsigned long m0, unsigned long m1, unsigned long m2,
-                   unsigned long m3, unsigned long m4, unsigned long m5, void *_sender);
-void endpoint_receive(endpoint_t *ep, unsigned int tag, tcb_t *receiver);
-void endpoint_call(endpoint_t *ep, unsigned int tag, unsigned long m0, unsigned long m1, unsigned long m2,
-                   unsigned long m3, unsigned long m4, unsigned long m5, void *_caller);
-int  endpoint_reply(endpoint_t *ep, unsigned int tag, unsigned int m0, unsigned int m1, unsigned long m2,
-                    unsigned long m3, unsigned long m4, unsigned long m5, void *_replier);
-void endpoint_reply_wait(endpoint_t *ep, unsigned int tag, unsigned int m0, unsigned int m1, unsigned long m2,
-                         unsigned long m3, unsigned long m4, unsigned long m5, void *replier);
-void endpoint_cancel(endpoint_t *ep);
-void endpoint_clean_callers(tcb_t *tsk);
-void endpoint_bind(endpoint_t *ep, tcb_t *tsk);
-void endpoint_unbind(endpoint_t *ep, tcb_t *tsk);
+endpoint_t *get_faulthandler_endpoint(void);
+void        faulthandler_endpoint_init(void);
 
 #endif

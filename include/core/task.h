@@ -505,6 +505,10 @@ static inline uint32_t affinity_cpu(uint32_t m)
 
 uint64_t task_get_remaining_delay(const tcb_t *task);
 
+void ipcbuffer_partial_transfer(tcb_t *dst, tcb_t *src, uint64_t tag);
+void ipcbuffer_regs_transfer(tcb_t *dst, uint64_t tag, uint64_t m0, uint64_t m1);
+void ipcbuffer_full_transfer(tcb_t *dst, tcb_t *src);
+
 int task_cap_migrate(capability_t *cap, uintptr_t m0);
 
 #endif
