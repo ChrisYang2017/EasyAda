@@ -1,5 +1,5 @@
 #[[
- * Copyright (c) 2024 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
+ * Copyright (c) 2024-2025 iSOFT INFRASTRUCTURE SOFTWARE CO., LTD.
  * easyAda is licensed under Mulan PubL v2.
  * You can use this software according to the terms and conditions of the Mulan PubL v2.
  * You may obtain a copy of Mulan PubL v2 at:
@@ -23,6 +23,8 @@ add_sources(
         kernel/caps/ram.c
         kernel/caps/task.c
         kernel/caps/mutex.c
+        kernel/caps/cond.c
+        kernel/caps/signal.c
         kernel/core/addrspace.c
         kernel/core/allocate.c
         kernel/core/domain.c
@@ -38,8 +40,13 @@ add_sources(
         kernel/core/schedule.c
         kernel/core/syscall.c
         kernel/core/task.c
+        kernel/core/resource.c
         kernel/core/timer.c
+        kernel/core/smp.c
+        kernel/core/cond.c
+        kernel/core/signal.c
         kernel/init/relocate.c
         kernel/init/init.c
         kernel/tools/rbtree.c
+        kernel/plat/qemu_virt/platsmp.c
 )
