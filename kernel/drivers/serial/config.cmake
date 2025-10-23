@@ -33,3 +33,8 @@ add_sources(
     DEP "UartBsta1000"
     CFILES kernel/drivers/serial/uart_bst.c
 )
+
+add_sources(
+    DEP "UartRk3588"
+    CFILES kernel/drivers/serial/uart_rk3588.c
+)

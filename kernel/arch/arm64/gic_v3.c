@@ -29,7 +29,7 @@ static gicv3_t gic;
 
 
 /*******************************************************************************
- *  Redistributor register 
+ *  Redistributor register
  ******************************************************************************/
 #define GIC_RSGI_OFFSET            0x10000
 
@@ -38,7 +38,7 @@ static gicv3_t gic;
 #define GICR_TYPE(base)            REG32((base) + GIC_RSGI_OFFSET + 0x8U)
 #define GICR_STATUSR(base)         REG32((base) + GIC_RSGI_OFFSET + 0x10U)
 #define GICR_WAKER(base)           REG32((base) + GIC_RSGI_OFFSET + 0x14U)
-#define GICR_IGROUPR0(base, n)     REG32((base) + GIC_RSGI_OFFSET + 0x80U + (n) * 4U)  
+#define GICR_IGROUPR0(base, n)     REG32((base) + GIC_RSGI_OFFSET + 0x80U + (n) * 4U)
 #define GICR_ISENABLER0(base)      REG32((base) + GIC_RSGI_OFFSET + 0x100U)
 #define GICR_ICENABLER0(base)      REG32((base) + GIC_RSGI_OFFSET + 0x180U)
 #define GICR_ISPENDR0(base)        REG32((base) + GIC_RSGI_OFFSET + 0x200U)
@@ -148,7 +148,7 @@ void gic_set_pend(uint32_t irq)
 void gic_set_active(uint32_t irq)
 {
     uint32_t mask = 1U << (irq % 32U);
-    
+
     if (irq < 32U) {
         uint32_t cpu = current_cpu();
         GICR_ISACTIVER0(gic.rdist_base[cpu]) = mask;
@@ -203,7 +203,7 @@ uint32_t gic_get_targets(uint32_t irq)
 }
 
 
-void gic_set_targets(uint32_t irq, uint32_t target) 
+void gic_set_targets(uint32_t irq, uint32_t target)
 {
     GICD_IROUTER(gic.dist_base, irq) = target & 0xff00ffffffULL;
 }
@@ -254,10 +254,9 @@ void gic_send_sgi(uint32_t irq, uint32_t filter, uint8_t target_cpu)
         uint64_t reg_val = ((mpidr >> 16U) & 0xffU) << ICC_SGI1R_EL1_AFF2_OFF |
                            ((mpidr >> 8U) & 0xffU) << ICC_SGI1R_EL1_AFF1_OFF |
                             irq << ICC_SGI1R_EL1_INTID_OFF;
-                            (mpidr & 0xffU);
         scr_write_ICC_SGI1R_EL1(reg_val);
     }else {
-        scr_write_ICC_SGI1R_EL1((0x1UL << ICC_SGI1R_EL1_IRM_OFF) | 
+        scr_write_ICC_SGI1R_EL1((0x1UL << ICC_SGI1R_EL1_IRM_OFF) |
                           ((irq & 0xfU) << ICC_SGI1R_EL1_INTID_OFF));
     }
 }
@@ -342,7 +341,6 @@ void gic_rdist_init(uint64_t base)
 
 void gic_icc_init(void)
 {
-    uint64_t reg;
     dprintf( "ICC Init Start!\n");
     scr_write_ICC_IGRPEN1_EL1(0x0U);
 
@@ -355,7 +353,7 @@ void gic_icc_init(void)
     dprintf( "ICC Init End!\n");
 }
 
-void gic_cpu_init(uint64_t base) 
+void gic_cpu_init(uint64_t base)
 {
     gic_rdist_init(base);
     gic_icc_init();

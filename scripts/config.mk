@@ -45,6 +45,9 @@ ifneq (,$(wildcard $(CONFIG_DIR)/.config))
     else ifeq ($(CONFIG_PLAT_BLACKSESAME),y)
       PLAT := blacksesame
       OFORMAT := elf64-littleaarch64
+	else ifeq ($(CONFIG_PLAT_RK3588),y)
+      PLAT := rk3588
+      OFORMAT := elf64-littleaarch64
     else
       $(warning "Unsupported Platform!")
     endif
