@@ -18,7 +18,6 @@
 #include <arch/gic_v2.h>
 #endif
 
-
 void interrupt_init_controller(void)
 {
     gic_dist_init(DEVICE_VBASE_GICD);

@@ -17,6 +17,7 @@
 #include <stdlib/stdint.h>
 #include <stdlib/string.h>
 #include <tools/list.h>
+#include <plat/autoconf.h>
 
 #define DEV_MAX_NAME     256
 #define device_name(dev) dev->name
@@ -54,20 +55,24 @@ static inline device_t *find_dev(const char *name)
 #endif
 #define DEVICE_SIZE_UART (64 * 1024)
 
-#define DEVICE_PBASE_GIC 0x32000000
+#define DEVICE_PBASE_GIC 0xFE600000UL
 #ifdef MMU_ENABLE
 #define DEVICE_VBASE_GIC (DEVICE_VBASE_UART + DEVICE_SIZE_UART)
 #else
 #define DEVICE_VBASE_GIC DEVICE_PBASE_GIC
 #endif
-#define DEVICE_SIZE_GIC   (64 * 1024)
+
 #define DEVICE_SIZE_RES   (4 * 1024)
 #define DEVICE_SIZE_GICD  (4 * 1024)
 #define DEVICE_SIZE_GICC  (4 * 1024)
-#define DEVICE_VBASE_GICD (DEVICE_VBASE_GIC + DEVICE_SIZE_RES)
-#define DEVICE_VBASE_GICC (DEVICE_VBASE_GICD + DEVICE_SIZE_GICD)
+#define DEVICE_VBASE_GICD (DEVICE_VBASE_GIC)
+
+#define GICR_OFFSET       0x80000
+#define DEVICE_SIZE_GICR  (0x20000 * CONFIG_SMP_CORES)
+#define DEVICE_VBASE_GICR (DEVICE_VBASE_GICD + GICR_OFFSET)
+#define DEVICE_SIZE_GIC   (DEVICE_VBASE_GICR + DEVICE_SIZE_GICR - DEVICE_VBASE_GICD)
 
 #define IRQN_TIMER0  30
-#define IRQN_UART    245
+#define IRQN_UART    365
 
 #endif

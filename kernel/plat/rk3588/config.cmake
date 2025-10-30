@@ -17,8 +17,7 @@ declare_platform(rk3588 PlatformRK3588 PLAT_RK3588 KernelArchARM)
 if(PlatformRK3588)
     config_set(UartRk3588 UART_RK3588 ON)
     config_set(ArmCortexA55 ARCH_CORTEXA55 ON)
-    config_set(DriverGicV3 DRIVER_GIC_V3 ON)
-
+    config_set(DriverGicV3 DRIVERS_GIC_V3 ON)
 endif()
 
 add_sources(

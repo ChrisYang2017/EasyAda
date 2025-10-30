@@ -36,7 +36,8 @@ volatile struct uart_regs_t {
     uint32_t ssr;
 } *uart2_base;
 
-#define UART_LSR_THRE   0x20    // THR empty
+#define UART_LSR_THRE   0x20    // transmit holding register Empty
+#define UART_LSR_DR     0x01    // data ready (received data available)
 
 static volatile struct uart_regs_t *uart = (struct uart_regs_t *)DEVICE_VBASE_UART;
 
@@ -48,15 +49,12 @@ void serial_putchar(const char c)
 
 int serial_getchar(void)
 {
-	return 0;
+	while (0U == (uart->lsr & UART_LSR_DR));
+
+	return uart->rbr;
 }
 
 void serial_init(void)
 {
-
-}
-
-cptr_t serial_irq_register(void)
-{
-	return 0;
+    return;
 }

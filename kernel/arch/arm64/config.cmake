@@ -38,7 +38,7 @@ add_sources(
         smc.S
 )
 
-if(CONFIG_DRIVERS_GIC_V2)
+if(DriverGicV2)
 add_sources(
     DEP "DriverGicV2"
     CFILES
@@ -47,7 +47,7 @@ add_sources(
 
 endif()
 
-if(CONFIG_DRIVERS_GIC_V3)
+if(DriverGicV3)
 add_sources( 
     DEP "DriverGicV3"
     CFILES

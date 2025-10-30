@@ -17,6 +17,16 @@
 #include <arch/cpu.h>
 #include <arch/scr.h>
 
+
+/* Register bits */
+#define GICD_CTL_ENABLE 0x1
+#define GICD_CTLR_RWP                bitmask(31)
+#define GICD_CTLR_ARE_S              bitmask(4)
+#define GICD_CTLR_ARE_NS             bitmask(5)
+#define GICD_CTLR_ENABLE_G1NS        bitmask(1)
+#define GICD_CTLR_ENABLE_G0          bitmask(0)
+#define GICD_IROUTER_SPI_MODE_ANY    bitmask(31)
+
 #define REG32(addr) (*((volatile uint32_t *)(addr)))
 #define REG64(addr) (*((volatile uint64_t *)(addr)))
 
@@ -26,7 +36,6 @@ typedef struct {
 } gicv3_t;
 
 static gicv3_t gic;
-
 
 /*******************************************************************************
  *  Redistributor register
@@ -79,7 +88,7 @@ void gic_dist_disable(void)
 
 void gic_dist_enable(void)
 {
-    GICD_CTLR(gic.dist_base) = GICD_CTRL_ENABLEGRP1_BIT | GICD_CTLR_ARE_BIT;
+    GICD_CTLR(gic.dist_base) = GICD_CTL_ENABLE | GICD_CTLR_ARE_NS | GICD_CTLR_ENABLE_G1NS | GICD_CTLR_ENABLE_G0;
 }
 
 uint32_t gic_get_irqnum(void)
@@ -99,10 +108,10 @@ uint32_t gic_read_iidr(void)
 
 void gic_enable_irq(uint32_t irq)
 {
-    uint32_t mask = 1U << (irq % 32U);
+    uint32_t mask   = 1U << (irq % 32U);
 
     if (irq < 32U) {
-        uint32_t cpu = current_cpu();
+        uint32_t cpu                         = current_cpu();
         GICR_ISENABLER0(gic.rdist_base[cpu]) = mask;
     } else {
         GICD_ISENABLER(gic.dist_base, irq) = mask;
@@ -296,6 +305,7 @@ void gic_dist_init(uint64_t base)
     /* Set target cpus */
     uint64_t aff = scr_read_MPIDR();
     aff &= 0xff00ffffffULL;
+
     for (i = 32U; i < max_irq; i++) {
         GICD_IROUTER(base, i) = aff;
     }
@@ -304,6 +314,7 @@ void gic_dist_init(uint64_t base)
     for (i = 0U; i < max_irq; i += 32U) {
         GICD_ICENABLER(base, i) = 0xffffffffU;
         GICD_ICPENDR(base, i)   = 0xffffffffU;
+        GICD_ICACTIVER(base, i) = 0xffffffffU;
     }
 
     /* set intertupt priority */
@@ -312,6 +323,7 @@ void gic_dist_init(uint64_t base)
     }
 
     gic_dist_enable();
+
     dprintf( "GICD Init End\n");
 }
 
