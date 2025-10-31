@@ -14,7 +14,7 @@
 
 #define CONFIG_UART_RK3588  1
 #define CONFIG_ARCH_CORTEXA55  1
-#define CONFIG_DRIVER_GIC_V3  1
+#define CONFIG_DRIVERS_GIC_V3  1
 #define CONFIG_ARCH_ARM  1
 #define CONFIG_PLAT_RK3588  1
 #define CONFIG_SMP  1  /* kernelSMP=ON */

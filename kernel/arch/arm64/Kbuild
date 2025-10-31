@@ -19,7 +19,11 @@ obj-y += context.o
 obj-y += entry.o
 obj-y += exception.o
 obj-y += exception_fun.o
+ifeq ($(CONFIG_DRIVERS_GIC_V3),y)
+obj-y += gic_v3.o
+else
 obj-y += gic_v2.o
+endif
 obj-y += pagetable.o
 obj-y += scr.o
 obj-y += tools.o
