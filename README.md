@@ -6,8 +6,8 @@ EasyAda是面向汽车智能驾驶场景的微内核实时操作系统。具有�
 - 采用以优先级抢占实时调度式为主、事件驱动、实时优先级以及时间片轮转三种调度方法法融合的线程调度算法，在优先保障实时性的同时兼顾公平性。
 
 # 代码地址
-- git@atomgit.com:puhua/easyada.git
-- https://atomgit.com/puhua/easyada.git
+- git@atomgit.com:easyada/easyada.git
+- https://atomgit.com/easyada/easyada.git
 
 # 代码结构
 以下是主要代码结构
@@ -34,7 +34,7 @@ easyada
 ```
 # 根据实际情况替换${}中的内容
 # 获取代码
-$ git clone https://atomgit.com/puhua/easyada.git
+$ git clone https://atomgit.com/easyada/easyada.git
 
 # 进入代码目录
 $ cd ${path}
