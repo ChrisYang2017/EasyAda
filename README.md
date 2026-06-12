@@ -8,6 +8,7 @@ EasyAda是面向汽车智能驾驶场景的微内核实时操作系统。具有�
 # 代码地址
 - git@atomgit.com:easyada/easyada.git
 - https://atomgit.com/easyada/easyada.git
+- git@github.com:ChrisYang2017/EasyAda.git (GitHub 镜像)
 
 # 代码结构
 以下是主要代码结构
@@ -33,8 +34,9 @@ easyada
 ## 编译步骤
 ```
 # 根据实际情况替换${}中的内容
-# 获取代码
+# 获取代码（任选其一）
 $ git clone https://atomgit.com/easyada/easyada.git
+$ git clone git@github.com:ChrisYang2017/EasyAda.git
 
 # 进入代码目录
 $ cd ${path}
